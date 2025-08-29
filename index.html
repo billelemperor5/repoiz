@@ -1,0 +1,3372 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>EMPEROR TECH AI</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Orbitron:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* 🎨 نظام الثيمات المتعددة المحسن */
+        :root, html[data-theme="emperor"] {
+            --bg-dark-primary: #0A091E;      
+            --bg-dark-secondary: #16152D;    
+            --accent-primary: #00F5D4;      
+            --accent-secondary: #FFD700;    
+            --text-primary: #F0F2F5;        
+            --text-secondary: #a9a8c9;      
+            --border-color: rgba(169, 168, 201, 0.2); 
+            --user-bubble-bg: linear-gradient(135deg, #00B4D8, #0077B6);
+            --header-bg: #16152D;
+            --success-color: #22c55e;
+            --danger-color: #ef4444;
+        }
+
+        html[data-theme="neon"] {
+            --bg-dark-primary: #0d1117;
+            --bg-dark-secondary: #161b22;
+            --accent-primary: #30A8F8;
+            --accent-secondary: #ff7b72;
+            --text-primary: #e6edf3;
+            --text-secondary: #8d96a0;
+            --border-color: rgba(141, 150, 160, 0.2);
+            --user-bubble-bg: linear-gradient(135deg, #30A8F8, #1f6feb);
+            --header-bg: #161b22;
+            --success-color: #22c55e;
+            --danger-color: #ef4444;
+        }
+        
+        html[data-theme="matrix"] {
+            --bg-dark-primary: #000000;
+            --bg-dark-secondary: #0D0D0D;
+            --accent-primary: #39FF14;
+            --accent-secondary: #008F11;
+            --text-primary: #39FF14;
+            --text-secondary: #00a316;
+            --border-color: rgba(57, 255, 20, 0.2);
+            --user-bubble-bg: linear-gradient(135deg, #008F11, #39FF14);
+            --header-bg: #0D0D0D;
+            --success-color: #39FF14;
+            --danger-color: #ff4136;
+        }
+
+        html[data-theme="aurora"] {
+            --bg-dark-primary: #011327;
+            --bg-dark-secondary: #1b2845;
+            --accent-primary: #F72585;
+            --accent-secondary: #7209B7;
+            --text-primary: #ffffff;
+            --text-secondary: #bde0fe;
+            --border-color: rgba(189, 224, 254, 0.2);
+            --user-bubble-bg: linear-gradient(135deg, #F72585, #7209B7);
+            --header-bg: #1b2845;
+            --success-color: #4ade80;
+            --danger-color: #f43f5e;
+        }
+
+        html[data-theme="obsidian"] {
+            --bg-dark-primary: #101828;
+            --bg-dark-secondary: #1D2939;
+            --accent-primary: #6172F3;
+            --accent-secondary: #FDB022;
+            --text-primary: #F2F4F7;
+            --text-secondary: #98A2B3;
+            --border-color: rgba(208, 213, 221, 0.1);
+            --user-bubble-bg: linear-gradient(135deg, #6172F3, #8098F9);
+            --header-bg: #1D2939;
+            --success-color: #12B76A;
+            --danger-color: #F04438;
+        }
+        
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            transition: background-color 0.4s ease, color 0.4s ease;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-dark-primary);
+            color: var(--text-primary);
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior: none;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+        
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+
+        #splash-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--bg-dark-primary);
+            display: flex; justify-content: center; align-items: center; z-index: 10000;
+            transition: opacity 1s ease-out, visibility 1s ease-out; opacity: 1; visibility: visible; overflow: hidden;
+        }
+        #splash-screen.hidden { opacity: 0; visibility: hidden; }
+        .splash-content { text-align: center; z-index: 10; animation: fadeIn 2s ease-in-out; }
+        .splash-logo { font-size: 4.5rem; color: var(--accent-primary); text-shadow: 0 0 15px var(--accent-primary), 0 0 25px var(--accent-primary); animation: pulse 2.5s infinite; }
+        .splash-title { font-size: 2rem; color: var(--text-primary); font-weight: 700; letter-spacing: 4px; margin-top: 1rem; text-transform: uppercase; }
+        .splash-subtitle { font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem; letter-spacing: 1px; }
+        #matrix-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+
+        .app-container { 
+            display: none; 
+            height: 100%;
+            width: 100%; 
+            flex-direction: column; 
+            background-color: var(--bg-dark-primary); 
+        }
+        .main-content { flex-grow: 1; min-height: 0; position: relative; display: flex; flex-direction: column; overflow: hidden; }
+        .view-section { display: none; flex-grow: 1; flex-direction: column; overflow-y: auto; }
+        .view-section.active { display: flex; animation: fadeIn 0.5s ease; }
+        #chat-view, #windows-assistant-view, #android-assistant-view, #ethical-hacking-view { overflow: hidden; }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark-secondary); }
+        ::-webkit-scrollbar-thumb { background: rgba(169, 168, 201, 0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(169, 168, 201, 0.4); }
+        
+        /* --- ✨ NEW HOME VIEW STYLES --- */
+        #home-view {
+            padding: 1rem;
+        }
+
+        .featured-card {
+            background: linear-gradient(145deg, var(--bg-dark-secondary), #2c2a5c);
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem; /* 24px */
+            padding: 1.5rem; /* 24px */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        .featured-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 245, 212, 0.1), transparent 40%);
+            animation: rotateGlow 15s linear infinite;
+            pointer-events: none; /* <<< FINAL FIX HERE */
+        }
+
+        .assistant-avatar {
+            width: 5rem; /* 80px */
+            height: 5rem; /* 80px */
+            border-radius: 50%;
+            border: 3px solid var(--accent-primary);
+            object-fit: cover;
+            box-shadow: 0 0 20px var(--accent-primary);
+            margin-bottom: 1rem;
+        }
+
+        .start-chat-btn {
+            background-color: var(--accent-primary);
+            color: var(--bg-dark-primary);
+            font-weight: 700;
+            padding: 0.75rem 2rem;
+            border-radius: 9999px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .start-chat-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 245, 212, 0.3);
+        }
+
+        .quick-access-bar {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem 0;
+            overflow-x: auto;
+            -ms-overflow-style: none; /* IE and Edge */
+            scrollbar-width: none; /* Firefox */
+        }
+        .quick-access-bar::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+        .quick-access-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.2s ease, transform 0.2s ease;
+            flex-shrink: 0;
+            width: 70px;
+        }
+        .quick-access-item:hover {
+            color: var(--accent-primary);
+            transform: translateY(-4px);
+        }
+        .quick-access-icon {
+            width: 3.5rem; /* 56px */
+            height: 3.5rem; /* 56px */
+            background-color: var(--bg-dark-secondary);
+            border-radius: 1.25rem; /* 20px */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem; /* 24px */
+            border: 1px solid var(--border-color);
+        }
+        .quick-access-item span {
+            font-size: 0.75rem; /* 12px */
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .tool-category h2 {
+            font-size: 1.125rem; /* 18px */
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tool-card {
+            background-color: var(--bg-dark-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem; /* 16px */
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+        }
+        .tool-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-primary);
+            background-color: rgba(169, 168, 201, 0.1);
+        }
+        .tool-icon {
+            font-size: 1.25rem; /* 20px */
+            color: var(--accent-primary);
+            width: 2.5rem; /* 40px */
+            height: 2.5rem; /* 40px */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0, 245, 212, 0.1);
+            border-radius: 0.75rem; /* 12px */
+            flex-shrink: 0;
+        }
+        .tool-card p {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .tool-card .tool-description {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+        /* --- END OF NEW HOME VIEW STYLES --- */
+        
+        #chat-area, #windows-chat-area, #android-chat-area, #ethical-hacking-chat-area { flex-grow: 1; overflow-y: auto; min-height: 0; }
+        .chat-bubble { max-width: 85%; padding: 10px 16px; border-radius: 20px; line-height: 1.6; word-wrap: break-word; font-size: 0.9rem; }
+        .bot-bubble { background: var(--bg-dark-secondary); color: var(--text-primary); border-bottom-right-radius: 6px; }
+        .user-bubble { background: var(--user-bubble-bg); color: white; border-bottom-left-radius: 6px; align-self: flex-start; }
+        .bot-typing { color: var(--text-secondary); font-size: 0.875rem; }
+        .bot-typing .dot { display: inline-block; width: 8px; height: 8px; background-color: var(--text-secondary); border-radius: 50%; margin: 0 2px; animation: typing-bounce 1.4s infinite; }
+        .bot-typing .dot:nth-child(2) { animation-delay: 0.2s; }
+        .bot-typing .dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        .code-container pre { background-color: #0c0c0f; padding: 16px; border-radius: 12px; font-family: 'Courier New', monospace; white-space: pre-wrap; direction: ltr; text-align: left; position: relative; border: 1px solid var(--border-color); font-size: 0.8rem; }
+        .copy-code-btn { position: absolute; top: 10px; left: 10px; background-color: #333; color: white; border: none; padding: 5px 10px; border-radius: 8px; cursor: pointer; opacity: 0.4; transition: opacity 0.2s, background-color 0.2s; }
+        .code-container pre:hover .copy-code-btn { opacity: 1; }
+        .copy-code-btn:hover { background-color: #0077B6; }
+        
+        #chat-input-footer, #windows-input-footer, #android-input-footer, #ethical-hacking-input-footer { background: var(--bg-dark-primary); border-top: 1px solid var(--border-color); flex-shrink: 0; }
+        #chat-input, #windows-chat-input, #android-chat-input, #ethical-hacking-chat-input { background-color: var(--bg-dark-secondary); color: var(--text-primary); border: 1px solid var(--border-color); transition: border-color 0.3s, box-shadow 0.3s; }
+        #chat-input:focus, #windows-chat-input:focus, #android-chat-input:focus, #ethical-hacking-chat-input:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 2px var(--accent-primary); }
+        #send-btn, #windows-send-btn, #android-send-btn, #ethical-hacking-send-btn, #web-search-btn { 
+            transition: background-color 0.3s, transform 0.1s;
+            flex-shrink: 0;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #send-btn:hover, #windows-send-btn:hover, #android-send-btn:hover, #ethical-hacking-send-btn:hover, #web-search-btn:hover { filter: brightness(1.2); }
+        #send-btn:disabled, #windows-send-btn:disabled, #android-send-btn:disabled, #ethical-hacking-send-btn:disabled, #web-search-btn:disabled { background: #4b5563; cursor: not-allowed; }
+        #send-btn, #windows-send-btn, #android-send-btn, #ethical-hacking-send-btn { background-color: var(--accent-primary); color: #0A091E; }
+
+
+        .bottom-nav {
+            background: rgba(10, 9, 30, 0.7);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+            flex-shrink: 0;
+            transition: background-color 0.4s ease, border-color 0.4s ease;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-secondary); padding: 8px 0; flex-grow: 1; transition: color 0.3s; cursor: pointer; position: relative; }
+        .nav-item i { font-size: 1.25rem; margin-bottom: 2px; transition: transform 0.3s; }
+        .nav-item span { font-size: 0.625rem; }
+        .nav-item.active i { color: var(--accent-primary); transform: translateY(-3px); }
+        .nav-item.active span { color: var(--text-primary); }
+        .nav-item .active-indicator { position: absolute; bottom: 0; width: 0; height: 3px; background-color: var(--accent-primary); border-radius: 2px; transition: width 0.3s ease-in-out; }
+        .nav-item.active .active-indicator { width: 30px; }
+        
+        .app-header {
+            background-color: var(--header-bg);
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.4s ease, border-color 0.4s ease;
+        }
+
+        .login-button {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s, padding 0.3s;
+        }
+        .login-button:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: var(--text-primary);
+        }
+        
+        .banner-icon {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.3s;
+        }
+        .banner-icon:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        #theme-dropdown {
+            position: absolute;
+            left: 20px; 
+            top: 125px;
+            background: var(--bg-dark-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 8px;
+            z-index: 110;
+            display: flex;
+            gap: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease;
+        }
+        #theme-dropdown.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .theme-dropdown-button {
+            width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+            border: 2px solid var(--border-color);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .theme-dropdown-button:hover { transform: scale(1.1); }
+        .theme-dropdown-button.active { border-color: var(--accent-primary); }
+
+        /* ✨ أنماط للميزات الجديدة والإعدادات */
+        .news-card, .history-card, .settings-card {
+            background-color: var(--bg-dark-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .news-card:hover, .history-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .history-card { cursor: pointer; }
+        .comparison-input, .custom-select, #profile-name-input, #api-key-modal-input, #text-to-summarize-input, #website-url-input, #content-topic-input, #tech-tips-custom-input, #windows-chat-input, #android-chat-input, #ethical-hacking-chat-input {
+            background-color: var(--bg-dark-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+        }
+         .comparison-input:focus, #profile-name-input:focus, #api-key-modal-input:focus, #text-to-summarize-input:focus, #website-url-input:focus, #content-topic-input:focus, #tech-tips-custom-input:focus, #windows-chat-input:focus, #android-chat-input:focus, #ethical-hacking-chat-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px var(--accent-primary);
+        }
+        .custom-select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23a9a8c9' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: left 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-left: 2.5rem;
+        }
+        .app-button {
+            background-color: var(--accent-primary);
+            color: var(--bg-dark-primary);
+            transition: filter 0.2s, background-color 0.2s;
+            font-size: 0.9rem;
+        }
+        .app-button:hover {
+            filter: brightness(1.15);
+        }
+        .app-button.danger {
+             background-color: var(--danger-color);
+             color: white;
+        }
+        .app-button.secondary {
+             background-color: var(--bg-dark-secondary);
+             color: var(--text-primary);
+             border: 1px solid var(--border-color);
+        }
+        .loading-spinner {
+            border-color: var(--accent-primary);
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+        }
+        
+        /* Toggle Switch Styles */
+        .api-key-toggle, .settings-toggle {
+            width: 44px;
+            height: 24px;
+            background-color: #4b5563;
+            border-radius: 9999px;
+            position: relative;
+            transition: background-color 0.3s ease;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .api-key-toggle-circle, .settings-toggle-circle {
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            transition: transform 0.3s ease;
+        }
+        input.peer:checked ~ .settings-toggle .settings-toggle-circle,
+        .api-key-toggle.enabled .api-key-toggle-circle {
+            transform: translateX(-20px);
+        }
+        .api-key-toggle.enabled, input.peer:checked ~ .settings-toggle {
+            background-color: var(--success-color);
+        }
+        
+        /* ✨ أنماط النوافذ المنبثقة */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2000;
+            background-color: rgba(10, 9, 30, 0.5);
+            backdrop-filter: blur(15px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        #search-modal > div { width: 100%; height: 100%; display: flex; flex-direction: column; }
+        .modal-content {
+            background-color: var(--bg-dark-secondary);
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 400px;
+        }
+        #search-input {
+             color: var(--text-primary);
+             background-color: var(--bg-dark-secondary);
+        }
+        #search-input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+        .search-result-item {
+            background-color: var(--bg-dark-secondary);
+            border: 1px solid var(--border-color);
+            transition: background-color 0.2s;
+        }
+        .search-result-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* أنماط نافذة الملف الشخصي */
+        #profile-image-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid var(--border-color);
+            background-color: var(--bg-dark-primary);
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 2rem;
+        }
+        #profile-image-input {
+            display: none;
+        }
+
+        /* Toast Notification Styles */
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: var(--bg-dark-secondary);
+            color: var(--text-primary);
+            text-align: center;
+            border-radius: 12px;
+            padding: 16px;
+            position: fixed;
+            z-index: 3000;
+            left: 50%;
+            bottom: 70px; 
+            transform: translateX(-50%);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 0.5s, bottom 0.5s;
+        }
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 90px;
+        }
+
+        /* Notification Panel Styles */
+        #notifications-panel {
+            background-color: var(--bg-dark-secondary); /* Ensures solid background */
+        }
+        #notifications-panel.visible {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        .notification-item {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.2s;
+        }
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        .notification-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -8px;
+            min-width: 20px;
+            height: 20px;
+            background-color: var(--danger-color);
+            color: white;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+            border: 2px solid var(--header-bg);
+            padding: 0 4px;
+        }
+
+        /* NEW: Web Search Button Styles */
+        #web-search-btn {
+            background: linear-gradient(135deg, #4285F4, #34A853);
+            color: white;
+            border: none;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.3s ease;
+            opacity: 0;
+            transform: scale(0.5);
+            width: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        #web-search-btn.visible {
+            opacity: 1;
+            transform: scale(1);
+            width: 42px; /* Same as send button */
+            height: 42px;
+            padding: 10px;
+        }
+        #web-search-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(66, 133, 244, 0.4);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        @keyframes typing-bounce { 0%, 70%, 100% { transform: translateY(0); } 35% { transform: translateY(-6px); } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes rotateGlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <canvas id="matrix-canvas"></canvas>
+        <div class="splash-content">
+            <div class="splash-logo"><i class="fas fa-brain"></i></div>
+            <h1 class="splash-title font-orbitron">EMPEROR TECH AI</h1>
+            <p class="splash-subtitle">بوابة الذكاء الاصطناعي التقنية</p>
+        </div>
+    </div>
+
+    <div class="app-container" id="app-container">
+        
+        <header class="app-header p-3 flex items-center justify-between flex-shrink-0 relative">
+            <div class="flex items-center gap-3">
+                 <button id="login-header-btn" class="login-button">
+                    <!-- Login button content is populated by JS -->
+                </button>
+                <div id="notification-bell-container" class="relative cursor-pointer p-1">
+                    <i class="fas fa-bell text-lg text-text-secondary"></i>
+                    <div id="notification-dot" class="notification-badge hidden"></div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <h2 class="font-orbitron text-base">EMPEROR</h2>
+                <i class="fas fa-atom text-accent-primary"></i>
+            </div>
+        </header>
+
+        <div id="notifications-panel" class="hidden absolute top-16 right-4 w-80 max-w-[90vw] border border-border-color rounded-lg shadow-lg z-50">
+            <div class="p-3 flex justify-between items-center border-b border-border-color">
+                <h3 class="font-bold text-text-primary">الإشعارات</h3>
+                <button id="clear-notifications-btn" class="text-xs text-accent-primary hover:underline">مسح الكل</button>
+            </div>
+            <div id="notifications-list" class="p-2 max-h-80 overflow-y-auto">
+                <!-- Notifications rendered here -->
+            </div>
+        </div>
+        
+        <div id="theme-dropdown">
+            <button class="theme-dropdown-button active" data-theme="emperor" style="background: #0A091E;"></button>
+            <button class="theme-dropdown-button" data-theme="neon" style="background: #0d1117;"></button>
+            <button class="theme-dropdown-button" data-theme="matrix" style="background: #000;"></button>
+            <button class="theme-dropdown-button" data-theme="aurora" style="background: #011327;"></button>
+            <button class="theme-dropdown-button" data-theme="obsidian" style="background: #101828;"></button>
+        </div>
+
+        <div class="main-content">
+            <!-- ================================================================= -->
+            <!-- ==================== NEW HOME VIEW MARKUP ======================= -->
+            <!-- ================================================================= -->
+            <div id="home-view" class="view-section">
+                <div class="w-full max-w-4xl mx-auto space-y-6">
+                    <!-- Featured Card -->
+                    <div class="featured-card">
+                        <img src="images/logobillel.png" alt="Billel Assistant" class="assistant-avatar">
+                        <h1 class="text-2xl font-bold text-text-primary mb-2">المساعد التقني بلال 2.0</h1>
+                        <p class="text-text-secondary mb-6">جاهز لمساعدتك في كل ما يخص التكنولوجيا.</p>
+                        <button class="start-chat-btn action-button" data-action="start-chat">
+                            <i class="fas fa-comments ml-2"></i> ابدأ المحادثة
+                        </button>
+                    </div>
+
+                    <!-- Quick Access -->
+                    <div class="quick-access-bar">
+                        <div class="quick-access-item action-button" data-action="code-writer">
+                            <div class="quick-access-icon"><i class="fas fa-code"></i></div>
+                            <span>كاتب الأكواد</span>
+                        </div>
+                        <div class="quick-access-item action-button" data-action="summarizer">
+                            <div class="quick-access-icon"><i class="fas fa-file-alt"></i></div>
+                            <span>ملخص النصوص</span>
+                        </div>
+                        <div class="quick-access-item action-button" data-action="windows-assistant">
+                            <div class="quick-access-icon"><i class="fab fa-windows"></i></div>
+                            <span>مساعد Windows</span>
+                        </div>
+                        <div class="quick-access-item action-button" data-action="android-assistant">
+                            <div class="quick-access-icon"><i class="fab fa-android"></i></div>
+                            <span>مساعد Android</span>
+                        </div>
+                        <div class="quick-access-item action-button" data-action="chat-history">
+                            <div class="quick-access-icon"><i class="fas fa-history"></i></div>
+                            <span>الأرشيف</span>
+                        </div>
+                    </div>
+
+                    <!-- Tool Categories -->
+                    <div class="space-y-6">
+                        <div class="tool-category">
+                            <h2>للمطورين وصناع المحتوى</h2>
+                            <div class="space-y-3 mt-4">
+                                <div class="tool-card action-button" data-action="content-creator">
+                                    <div class="tool-icon"><i class="fas fa-pencil-alt"></i></div>
+                                    <div>
+                                        <p>صانع المحتوى</p>
+                                        <span class="tool-description">أنشئ منشورات احترافية لمنصات التواصل.</span>
+                                    </div>
+                                </div>
+                                <div class="tool-card action-button" data-action="prompt-generator">
+                                    <div class="tool-icon"><i class="fas fa-magic-wand-sparkles"></i></div>
+                                    <div>
+                                        <p>مولد الأوامر (Prompt)</p>
+                                        <span class="tool-description">حوّل أفكارك إلى أوامر احترافية للذكاء الاصطناعي.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tool-category">
+                            <h2>التحليل التقني</h2>
+                            <div class="space-y-3 mt-4">
+                                <div class="tool-card action-button" data-action="tech-comparison">
+                                    <div class="tool-icon"><i class="fas fa-balance-scale-right"></i></div>
+                                    <div>
+                                        <p>مقارنة التقنيات</p>
+                                        <span class="tool-description">احصل على مقارنات مفصلة بين التقنيات المختلفة.</span>
+                                    </div>
+                                </div>
+                                <div class="tool-card action-button" data-action="explain-term">
+                                    <div class="tool-icon"><i class="fas fa-book-open"></i></div>
+                                    <div>
+                                        <p>شرح مصطلح</p>
+                                        <span class="tool-description">فهم المصطلحات التقنية المعقدة ببساطة.</span>
+                                    </div>
+                                </div>
+                                <div class="tool-card action-button" data-action="ethical-hacking">
+                                    <div class="tool-icon"><i class="fas fa-user-secret"></i></div>
+                                    <div>
+                                        <p>مرشد التهكير الأخلاقي</p>
+                                        <span class="tool-description">تعلم أساسيات ومفاهيم الأمن السيبراني.</span>
+                                    </div>
+                                </div>
+                                <div class="tool-card action-button" data-action="link-analyzer">
+                                    <div class="tool-icon"><i class="fas fa-link"></i></div>
+                                    <div>
+                                        <p>محلل الروابط</p>
+                                        <span class="tool-description">لخص محتوى أي رابط ويب بضغطة زر.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                         <div class="tool-category">
+                            <h2>أدوات إنتاجية</h2>
+                            <div class="space-y-3 mt-4">
+                                <div class="tool-card action-button" data-action="tech-tips">
+                                    <div class="tool-icon"><i class="fas fa-lightbulb"></i></div>
+                                    <div>
+                                        <p>نصائح تقنية</p>
+                                        <span class="tool-description">احصل على نصائح مفيدة لتحسين استخدامك للتكنولوجيا.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- ================================================================= -->
+            <!-- ================== END OF NEW HOME VIEW MARKUP ================== -->
+            <!-- ================================================================= -->
+
+
+            <div id="chat-view" class="view-section">
+                <main id="chat-area" class="p-4 sm:p-6 code-container"><div id="chat-messages" class="flex flex-col gap-4"></div></main>
+                <footer id="chat-input-footer" class="p-3">
+                    <div class="flex items-center gap-2 max-w-4xl mx-auto">
+                        <input type="text" id="chat-input" class="w-full py-2 px-4 rounded-full text-sm" placeholder="اكتب سؤالك التقني هنا...">
+                        <button id="web-search-btn" class="rounded-full">
+                             <i class="fab fa-google text-lg"></i>
+                        </button>
+                        <button id="send-btn" class="rounded-full"><i class="fas fa-paper-plane text-lg"></i></button>
+                    </div>
+                </footer>
+            </div>
+
+            <div id="content-creator-view" class="view-section p-5 sm:p-8">
+                 <div class="w-full max-w-4xl mx-auto">
+                    <h2 class="text-xl font-bold text-text-primary mb-6 text-center">صانع المحتوى الاجتماعي</h2>
+                    <div class="bg-bg-dark-secondary p-5 rounded-2xl border border-border-color space-y-4">
+                        <div>
+                            <label for="content-topic-input" class="text-sm font-medium text-text-secondary mb-2 block">ما هو موضوع المنشور؟</label>
+                            <textarea id="content-topic-input" class="comparison-input w-full p-3" rows="3" placeholder="مثال: إطلاق منتج تقني جديد، نصائح لزيادة الإنتاجية..."></textarea>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="content-platform-select" class="text-sm font-medium text-text-secondary mb-2 block">المنصة</label>
+                                <select id="content-platform-select" class="custom-select w-full p-3">
+                                    <option value="Facebook">فيسبوك</option>
+                                    <option value="Instagram">انستغرام</option>
+                                    <option value="Twitter">تويتر (X)</option>
+                                    <option value="LinkedIn">لينكدإن</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="content-tone-select" class="text-sm font-medium text-text-secondary mb-2 block">النبرة</label>
+                                <select id="content-tone-select" class="custom-select w-full p-3">
+                                    <option value="Professional">احترافية</option>
+                                    <option value="Friendly">ودية</option>
+                                    <option value="Funny">فكاهية</option>
+                                    <option value="Informative">معلوماتية</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="create-content-btn" class="app-button w-full p-3 rounded-lg font-bold text-base flex items-center justify-center mt-4">
+                            <i class="fas fa-pencil-alt ml-2"></i> أنشئ المحتوى
+                        </button>
+                    </div>
+                    <div id="content-creation-result" class="mt-6 bg-bg-dark-secondary p-5 rounded-2xl border border-border-color min-h-[200px] whitespace-pre-wrap leading-relaxed text-sm">
+                         <p class="text-text-secondary text-center">سيظهر المحتوى الذي تم إنشاؤه هنا.</p>
+                    </div>
+                    <div id="content-creator-actions" class="mt-4 text-center hidden">
+                        <button id="get-info-from-content-btn" class="app-button secondary px-6 py-2 rounded-lg font-bold">
+                            <i class="fas fa-info-circle ml-2"></i> متابعة الحوار مع المساعد
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="android-assistant-view" class="view-section flex-col">
+                <div class="w-full max-w-4xl mx-auto flex flex-col h-full">
+                    <div class="flex items-center gap-4 mb-4 p-5 flex-shrink-0">
+                        <button id="back-to-home-btn-android" class="text-2xl text-text-secondary hover:text-text-primary">
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <h2 class="text-xl font-bold text-text-primary">مساعد Android وحل المشاكل</h2>
+                    </div>
+                    <main id="android-chat-area" class="p-4 sm:p-6 flex-grow overflow-y-auto"><div id="android-chat-messages" class="flex flex-col gap-4"></div></main>
+                    <footer id="android-input-footer" class="p-3">
+                        <div class="flex items-center max-w-4xl mx-auto">
+                            <input type="text" id="android-chat-input" class="w-full py-2 px-4 rounded-full text-sm" placeholder="صف المشكلة التي تواجهها في جهازك...">
+                            <button id="android-send-btn" class="mr-2 p-2.5 rounded-full"><i class="fas fa-paper-plane text-lg"></i></button>
+                        </div>
+                    </footer>
+                </div>
+            </div>
+
+            <div id="summarizer-view" class="view-section p-5 sm:p-8">
+                <div class="w-full max-w-4xl mx-auto">
+                    <h2 class="text-xl font-bold text-text-primary mb-6 text-center">ملخص النصوص</h2>
+                    <div class="bg-bg-dark-secondary p-5 rounded-2xl border border-border-color">
+                        <label for="text-to-summarize-input" class="text-sm font-medium text-text-secondary mb-2 block">الصق النص الذي تريد تلخيصه</label>
+                        <textarea id="text-to-summarize-input" class="w-full p-3" rows="8" placeholder="أدخل هنا مقالاً طويلاً، تقريراً، أو أي نص آخر..."></textarea>
+                        <button id="summarize-text-btn" class="app-button w-full p-3 rounded-lg font-bold text-base flex items-center justify-center mt-4">
+                            <i class="fas fa-file-alt ml-2"></i> لخّص الآن
+                        </button>
+                    </div>
+                    <div id="summarization-result" class="mt-6 bg-bg-dark-secondary p-5 rounded-2xl border border-border-color min-h-[200px] whitespace-pre-wrap leading-relaxed text-sm">
+                         <p class="text-text-secondary text-center">سيظهر ملخص النص هنا.</p>
+                    </div>
+                    <div id="summarizer-actions" class="mt-4 text-center hidden">
+                        <button id="get-info-from-summary-btn" class="app-button secondary px-6 py-2 rounded-lg font-bold">
+                            <i class="fas fa-info-circle ml-2"></i> الحصول على معلومات إضافية
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ethical-hacking-view" class="view-section flex-col">
+                <div class="w-full max-w-4xl mx-auto flex flex-col h-full">
+                    <div class="flex items-center gap-4 mb-4 p-5 flex-shrink-0">
+                        <button id="back-to-home-btn-hacking" class="text-2xl text-text-secondary hover:text-text-primary">
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <h2 class="text-xl font-bold text-text-primary">مرشد التهكير الأخلاقي</h2>
+                    </div>
+                    <main id="ethical-hacking-chat-area" class="p-4 sm:p-6 flex-grow overflow-y-auto"><div id="ethical-hacking-chat-messages" class="flex flex-col gap-4"></div></main>
+                    <footer id="ethical-hacking-input-footer" class="p-3">
+                        <div class="flex items-center max-w-4xl mx-auto">
+                            <input type="text" id="ethical-hacking-chat-input" class="w-full py-2 px-4 rounded-full text-sm" placeholder="اسأل عن مصطلح، تقنية، أو أداة...">
+                            <button id="ethical-hacking-send-btn" class="mr-2 p-2.5 rounded-full"><i class="fas fa-paper-plane text-lg"></i></button>
+                        </div>
+                    </footer>
+                </div>
+            </div>
+
+            <div id="tech-comparison-view" class="view-section p-5 sm:p-8">
+                <div class="w-full max-w-4xl mx-auto">
+                    <h2 class="text-xl font-bold text-text-primary mb-6 text-center">مقارنة التقنيات</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end bg-bg-dark-secondary p-5 rounded-2xl border border-border-color">
+                        <div class="w-full">
+                            <label for="tech1" class="text-sm font-medium text-text-secondary mb-2 block">التقنية الأولى</label>
+                            <input type="text" id="tech1" class="comparison-input w-full p-3" placeholder="مثال: React">
+                        </div>
+                        <div class="w-full">
+                            <label for="tech2" class="text-sm font-medium text-text-secondary mb-2 block">التقنية الثانية</label>
+                            <input type="text" id="tech2" class="comparison-input w-full p-3" placeholder="مثال: Vue">
+                        </div>
+                        <div class="md:col-span-2">
+                             <button id="compare-btn" class="app-button w-full p-3 rounded-lg font-bold text-base flex items-center justify-center">
+                                <i class="fas fa-balance-scale-right ml-2"></i> قارن الآن
+                            </button>
+                        </div>
+                    </div>
+                    <div id="comparison-result-area" class="mt-6 bg-bg-dark-secondary p-5 rounded-2xl border border-border-color min-h-[200px] whitespace-pre-wrap leading-relaxed text-sm"></div>
+                    <div id="tech-comparison-actions" class="mt-4 text-center hidden">
+                        <button id="get-info-from-comparison-btn" class="app-button secondary px-6 py-2 rounded-lg font-bold">
+                            <i class="fas fa-info-circle ml-2"></i> متابعة الحوار مع المساعد
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="explain-term-view" class="view-section p-5 sm:p-8">
+                <div class="w-full max-w-4xl mx-auto">
+                    <h2 class="text-xl font-bold text-text-primary mb-6 text-center">شرح مصطلح تقني</h2>
+                    <div class="grid grid-cols-1 gap-4 items-end bg-bg-dark-secondary p-5 rounded-2xl border border-border-color">
+                        <div class="w-full">
+                            <label for="term-input" class="text-sm font-medium text-text-secondary mb-2 block">أدخل المصطلح التقني</label>
+                            <input type="text" id="term-input" class="comparison-input w-full p-3" placeholder="مثال: API">
+                        </div>
+                        <div>
+                             <button id="explain-term-btn" class="app-button w-full p-3 rounded-lg font-bold text-base flex items-center justify-center">
+                                <i class="fas fa-book-open ml-2"></i> اشرح الآن
+                            </button>
+                        </div>
+                    </div>
+                    <div id="term-explanation-result" class="mt-6 bg-bg-dark-secondary p-5 rounded-2xl border border-border-color min-h-[200px] whitespace-pre-wrap leading-relaxed text-sm"></div>
+                    <div id="explain-term-actions" class="mt-4 text-center hidden">
+                        <button id="get-info-from-term-btn" class="app-button secondary px-6 py-2 rounded-lg font-bold">
+                            <i class="fas fa-info-circle ml-2"></i> متابعة الحوار مع المساعد
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="code-writer-view" class="view-section p-5 sm:p-8">
+                <div class="w-full max-w-4xl mx-auto">
+                    <h2 class="text-xl font-bold text-text-primary mb-6 text-center">كاتب الأكواد</h2>
+                    <div class="bg-bg-dark-secondary p-5 rounded-2xl border border-border-color">
+                        <label for="code-prompt-input" class="text-sm font-medium text-text-secondary mb-2 block">صف ما تريد برمجته</label>
+                        <textarea id="code-prompt-input" class="comparison-input w-full p-3" rows="4" placeholder="مثال: دالة بلغة بايثون لحساب مضروب عدد"></textarea>
+                        <button id="generate-code-btn" class="app-button w-full p-3 rounded-lg font-bold text-base flex items-center justify-center mt-4">
+                            <i class="fas fa-cogs ml-2"></i> أنشئ الكود
+                        </button>
+                    </div>
+                    <div id="code-generation-result" class="mt-6 bg-bg-dark-secondary rounded-2xl border border-border-color min-h-[200px] code-container">
+                        <p class="text-text-secondary text-center p-5">سيظهر الكود الذي تم إنشاؤه هنا.</p>
+                    </div>
+                     <div id="code-writer-actions" class="mt-4 text-center hidden">
+                        <button id="get-info-from-code-btn" class="app-button secondary px-6 py-2 rounded-lg font-bold">
+                            <i class="fas fa-info-circle ml-2"></i> متابعة الحوار مع المساعد
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="prompt-generator-view" class="view-section p-5 sm:p-8">
+                <div class="w-full max-w-4xl mx-auto">
+                    <h2 class="text-xl font-bold text-text-primary mb-6 text-center">مولد الأوامر (Prompt)</h2>
+                    <div class="bg-bg-dark-secondary p-5 rounded-2xl border border-border-color space-y-4">
+                        <div>
+                            <label for="prompt-goal-input" class="text-sm font-medium text-text-secondary mb-2 block">ما هو هدفك من الأمر؟</label>
+                            <textarea id="prompt-goal-input" class="comparison-input w-full p-3" rows="3" placeholder="مثال: صورة فوتوغرافية لرائد فضاء على المريخ"></textarea>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="prompt-language-select" class="text-sm font-medium text-text-secondary mb-2 block">لغة الأمر</label>
+                                <select id="prompt-language-select" class="custom-select w-full p-3">
+                                    <option value="English">الإنجليزية</option>
+                                    <option value="Arabic">العربية</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="prompt-model-select" class="text-sm font-medium text-text-secondary mb-2 block">النموذج المستهدف</label>
+                                <select id="prompt-model-select" class="custom-select w-full p-3">
+                                    <option value="Image Generation (e.g., Midjourney)">توليد الصور</option>
+                                    <option value="Video Generation (e.g., Veo)">توليد الفيديوهات (Veo)</option>
+                                    <option value="Text Generation (e.g., Gemini)">توليد النصوص</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="generate-prompt-btn" class="app-button w-full p-3 rounded-lg font-bold text-base flex items-center justify-center mt-4">
+                            <i class="fas fa-magic-wand-sparkles ml-2"></i> ولّد الأمر
+                        </button>
+                    </div>
+                    <div id="prompt-generation-result" class="mt-6 bg-bg-dark-secondary p-5 rounded-2xl border border-border-color min-h-[200px] whitespace-pre-wrap leading-relaxed text-sm">
+                         <p class="text-text-secondary text-center">سيظهر الأمر الاحترافي الذي تم إنشاؤه هنا.</p>
+                    </div>
+                    <div id="prompt-generator-actions" class="mt-4 text-center hidden">
+                        <button id="get-info-from-prompt-btn" class="app-button secondary px-6 py-2 rounded-lg font-bold">
+                            <i class="fas fa-info-circle ml-2"></i> متابعة الحوار مع المساعد
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NEW: Link Analyzer View -->
+            <div id="link-analyzer-view" class="view-section p-5 sm:p-8">
+                <div class="w-full max-w-4xl mx-auto">
+                    <h2 class="text-xl font-bold text-text-primary mb-6 text-center">محلل الروابط الذكي</h2>
+                    <div class="bg-bg-dark-secondary p-5 rounded-2xl border border-border-color">
+                        <label for="link-analyzer-input" class="text-sm font-medium text-text-secondary mb-2 block">أدخل رابط الموقع لتحليله</label>
+                        <input type="url" id="link-analyzer-input" class="comparison-input w-full p-3" placeholder="https://example.com/article">
+                        <button id="analyze-link-btn" class="app-button w-full p-3 rounded-lg font-bold text-base flex items-center justify-center mt-4">
+                            <i class="fas fa-search-location ml-2"></i> حلل الرابط
+                        </button>
+                    </div>
+                    <div id="link-analyzer-result" class="mt-6 bg-bg-dark-secondary p-5 rounded-2xl border border-border-color min-h-[200px] whitespace-pre-wrap leading-relaxed text-sm">
+                         <p class="text-text-secondary text-center">سيظهر ملخص محتوى الرابط هنا.</p>
+                    </div>
+                    <div id="link-analyzer-actions" class="mt-4 text-center hidden">
+                        <button id="get-info-from-link-btn" class="app-button secondary px-6 py-2 rounded-lg font-bold">
+                            <i class="fas fa-info-circle ml-2"></i> متابعة الحوار مع المساعد
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+             <div id="history-view" class="view-section p-5 sm:p-8">
+                <div class="w-full max-w-4xl mx-auto">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-bold text-text-primary">أرشيف المحادثات</h2>
+                        <button id="clear-history-btn" class="app-button danger px-4 py-2 rounded-lg text-sm">
+                            <i class="fas fa-trash-alt ml-2"></i> تفريغ السجل
+                        </button>
+                    </div>
+                    <div id="history-content" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <div id="windows-assistant-view" class="view-section flex-col">
+                <div class="w-full max-w-4xl mx-auto flex flex-col h-full">
+                    <div class="flex items-center gap-4 mb-4 p-5 flex-shrink-0">
+                        <button id="back-to-home-btn-windows" class="text-2xl text-text-secondary hover:text-text-primary">
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <h2 class="text-xl font-bold text-text-primary">مساعد Windows وحل المشاكل</h2>
+                    </div>
+                    <main id="windows-chat-area" class="p-4 sm:p-6 flex-grow overflow-y-auto"><div id="windows-chat-messages" class="flex flex-col gap-4"></div></main>
+                    <footer id="windows-input-footer" class="p-3">
+                        <div class="flex items-center max-w-4xl mx-auto">
+                            <input type="text" id="windows-chat-input" class="w-full py-2 px-4 rounded-full text-sm" placeholder="صف المشكلة التي تواجهها في حاسوبك...">
+                            <button id="windows-send-btn" class="mr-2 p-2.5 rounded-full"><i class="fas fa-paper-plane text-lg"></i></button>
+                        </div>
+                    </footer>
+                </div>
+            </div>
+
+            <div id="tech-tips-view" class="view-section p-5 sm:p-8">
+                <div class="w-full max-w-4xl mx-auto">
+                    <h2 class="text-xl font-bold text-text-primary mb-6 text-center">نصائح تقنية</h2>
+                    <div class="bg-bg-dark-secondary p-5 rounded-2xl border border-border-color space-y-4">
+                        <div>
+                            <label for="tech-tips-custom-input" class="text-sm font-medium text-text-secondary mb-2 block">اكتب موضوعاً بنفسك</label>
+                            <input type="text" id="tech-tips-custom-input" class="comparison-input w-full p-3" placeholder="مثال: كيفية حماية خصوصيتك على الإنترنت">
+                        </div>
+                        <div class="text-center my-2 text-text-secondary text-xs">أو</div>
+                        <div>
+                            <label for="tech-tips-select" class="text-sm font-medium text-text-secondary mb-2 block">اختر موضوعاً جاهزاً</label>
+                            <select id="tech-tips-select" class="custom-select w-full p-3">
+                                <option value="أمان الهواتف الذكية">أمان الهواتف الذكية</option>
+                                <option value="إطالة عمر بطارية اللابتوب">إطالة عمر بطارية اللابتوب</option>
+                                <option value="تسريع أداء الكمبيوتر">تسريع أداء الكمبيوتر</option>
+                                <option value="حذف البيانات بشكل آمن">حذف البيانات بشكل آمن</option>
+                                <option value="أفضل الممارسات لكلمات المرور">أفضل الممارسات لكلمات المرور</option>
+                            </select>
+                        </div>
+                        <button id="get-tech-tip-btn" class="app-button w-full p-3 rounded-lg font-bold text-base flex items-center justify-center mt-4">
+                            <i class="fas fa-lightbulb ml-2"></i> أعطني نصيحة
+                        </button>
+                    </div>
+                    <div id="tech-tip-result" class="mt-6 bg-bg-dark-secondary p-5 rounded-2xl border border-border-color min-h-[200px] whitespace-pre-wrap leading-relaxed text-sm">
+                        <p class="text-text-secondary text-center">ستظهر النصيحة هنا.</p>
+                    </div>
+                    <div id="tech-tips-actions" class="mt-4 text-center hidden">
+                        <button id="get-info-from-tip-btn" class="app-button secondary px-6 py-2 rounded-lg font-bold">
+                            <i class="fas fa-info-circle ml-2"></i> متابعة الحوار مع المساعد
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="settings-view" class="view-section p-5 sm:p-8">
+                <div class="w-full max-w-4xl mx-auto space-y-6">
+                    <h2 class="text-xl font-bold text-text-primary text-center">الإعدادات</h2>
+                    
+                    <div id="profile-settings-card" class="settings-card"></div>
+
+                    <div class="settings-card">
+                        <h3 class="text-lg font-bold text-text-primary mb-4">اختر الثيم</h3>
+                        <div id="settings-theme-selector" class="flex justify-around items-center flex-wrap gap-4">
+                        </div>
+                    </div>
+
+<div class="settings-card">
+        <h3 class="text-lg font-bold text-text-primary mb-4">إعدادات المحادثة</h3>
+        <div class="space-y-4">
+
+            <div class="bg-bg-dark-primary p-3 rounded-lg flex items-center justify-between gap-4 border border-border-color">
+                <div>
+                    <h4 class="font-bold text-text-primary">الردود السريعة</h4>
+                    <p class="text-xs text-text-secondary mt-1">
+                        تفعيل للحصول على إجابات موجزة ومختصرة.
+                    </p>
+                </div>
+                <label class="relative inline-flex items-center">
+                    <input type="checkbox" id="quick-reply-toggle" class="sr-only peer">
+                    <div class="settings-toggle">
+                        <div class="settings-toggle-circle"></div>
+                    </div>
+                </label>
+            </div>
+
+            <div class="bg-bg-dark-primary p-3 rounded-lg flex items-center justify-between gap-4 border border-border-color">
+                <div>
+                    <h4 class="font-bold text-text-primary">الوصول للإنترنت</h4>
+                    <p class="text-xs text-text-secondary mt-1">
+                        السماح للمساعد بالبحث في الإنترنت للحصول على إجابات حديثة.
+                    </p>
+                </div>
+                <label class="relative inline-flex items-center">
+                    <input type="checkbox" id="web-access-toggle" class="sr-only peer">
+                    <div class="settings-toggle">
+                        <div class="settings-toggle-circle"></div>
+                    </div>
+                </label>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-text-primary mb-2">شخصية المساعد</h4>
+                <p class="text-xs text-text-secondary mb-3">اختر أسلوب ونبرة الردود التي تفضلها.</p>
+                <select id="assistant-personality-select" class="custom-select w-full p-3">
+                    <option value="default">خبير تقني (الافتراضي)</option>
+                    <option value="friendly">صديق ودود</option>
+                    <option value="direct">مختصر ومباشر</option>
+                    <option value="teacher">مُعلّم صبور</option>
+                    <option value="bahlawania">مساعد بهلواني (فكاهي)</option>
+                </select>
+            </div>
+
+             <div>
+                <h4 class="font-bold text-text-primary mb-2">نموذج الذكاء الاصطناعي</h4>
+                <p class="text-xs text-text-secondary mb-3">اختر النموذج الذي تفضله للاستجابات.</p>
+                <select id="ai-model-select" class="custom-select w-full p-3">
+                    <option value="gemini-1.5-flash-latest">Gemini 1.5 Flash (الأسرع)</option>
+                    <option value="deepseek/deepseek-chat">DeepSeek Chat (ذكي ومتوازن)</option>
+                    <option value="openai/gpt-3.5-turbo">ChatGPT (GPT-3.5 Turbo)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+                    <div id="api-keys-summary-card" class="settings-card cursor-pointer hover:border-accent-primary">
+                        <!-- Content generated by JS -->
+                    </div>
+                    
+                    <div class="settings-card">
+                        <h3 class="text-lg font-bold text-text-primary mb-4">الخصوصية والأمان</h3>
+                        <div class="space-y-4">
+                            <button id="clear-cache-btn" class="app-button secondary w-full p-3 rounded-lg font-bold flex items-center justify-center">
+                                <i class="fas fa-broom ml-2"></i> مسح ذاكرة التخزين المؤقت
+                            </button>
+                            <button id="factory-reset-btn" class="app-button danger w-full p-3 rounded-lg font-bold flex items-center justify-center mt-2">
+                                <i class="fas fa-power-off ml-2"></i> إعادة ضبط المصنع
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="api-keys-view" class="view-section p-5 sm:p-8">
+                <div class="w-full max-w-4xl mx-auto">
+                    <div class="flex items-center gap-4 mb-6">
+                        <button id="back-to-settings-btn" class="text-2xl text-text-secondary hover:text-text-primary">
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <h2 class="text-xl font-bold text-text-primary">إدارة مفاتيح API</h2>
+                    </div>
+
+                    <div class="bg-bg-dark-secondary p-5 rounded-2xl border border-border-color">
+                        <div class="bg-bg-dark-primary p-3 rounded-lg flex items-center justify-between gap-4 mb-4 border border-border-color">
+                            <div>
+                                <h4 class="font-bold text-text-primary">الوضع السريع (Turbo)</h4>
+                                <p id="turbo-mode-desc" class="text-xs text-text-secondary mt-1">
+                                    استخدام جميع المفاتيح معاً للحصول على أسرع استجابة.
+                                </p>
+                            </div>
+                            <label class="relative inline-flex items-center">
+                                <input type="checkbox" id="turbo-mode-toggle" class="sr-only peer">
+                                <div class="settings-toggle">
+                                    <div class="settings-toggle-circle"></div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div id="api-keys-list" class="space-y-3 mb-4">
+                             <!-- API Key list rendered here -->
+                        </div>
+                        <div class="flex gap-4">
+                            <button id="add-api-key-btn" class="app-button w-full p-3 rounded-lg font-bold text-base flex items-center justify-center">
+                                <i class="fas fa-plus-circle ml-2"></i> إضافة مفتاح
+                            </button>
+                            <button id="refresh-keys-btn" class="app-button secondary w-full p-3 rounded-lg font-bold flex items-center justify-center">
+                                <i class="fas fa-sync-alt ml-2"></i> تحديث الحالة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="about-view" class="view-section p-5 sm:p-8 text-center items-center">
+                 <div class="w-full max-w-2xl mx-auto">
+                    <div class="splash-logo text-4xl mb-4 text-accent-primary" style="animation: none; text-shadow: 0 0 10px var(--accent-primary);">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h2 class="font-orbitron text-2xl font-bold">EMPEROR TECH AI</h2>
+                    <p class="text-text-secondary text-sm mb-8">النسخة 1.0 | المساعد: بلال 2.0</p>
+                    
+                    <div class="bg-bg-dark-secondary p-6 rounded-2xl border border-border-color text-right mb-6">
+                        <h3 class="text-xl font-bold mb-3 text-accent-primary">عن المطور: بلال بورابعة</h3>
+                        <p class="text-text-primary leading-relaxed text-sm">
+                            مبرمج وخبير تقني جزائري، يتميّز بشغفه العميق بمجالات البرمجة والذكاء الاصطناعي والتكنولوجيا الحديثة. بدأ مسيرته في عام 2014، واكتسب منذ ذلك الحين خبرة واسعة في تطوير البرمجيات، بناء الأنظمة، وتصميم الحلول التقنية المبتكرة.
+                            <br><br>
+                            ينشط بلال في مشاركة المعرفة من خلال مدونته التقنية ومشاريعه التعليمية، ويعمل حاليًا على تأليف كتاب متخصص حول نظام أندرويد، يهدف من خلاله إلى تبسيط المفاهيم التقنية وتقديم محتوى احترافي موجه للمطورين والمستخدمين على حدّ سواء.
+                        </p>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold mb-4 text-text-primary">تواصل معنا</h3>
+                        <div class="flex justify-center items-center gap-6">
+                            <a href="mailto:billel.dadi123@gmail.com" class="banner-icon text-2xl" title="البريد الإلكتروني"><i class="fas fa-envelope"></i></a>
+                            <a href="https://www.facebook.com/billel.bouraba" target="_blank" class="banner-icon text-2xl" title="فيسبوك"><i class="fab fa-facebook-f"></i></a>
+                            <a href="https://www.instagram.com/billel_bouraba" target="_blank" class="banner-icon text-2xl" title="إنستغرام"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+
+                     <p class="text-text-secondary text-xs">&copy; 2024 EMPEROR TECH AI. جميع الحقوق محفوظة.</p>
+                 </div>
+            </div>
+        </div>
+
+        <nav class="bottom-nav">
+            <div class="nav-item active" data-view="home-view"><i class="fas fa-th-large"></i><span>الرئيسية</span><div class="active-indicator"></div></div>
+            <div class="nav-item" data-view="chat-view"><i class="fas fa-robot"></i><span>المساعد</span><div class="active-indicator"></div></div>
+            <div class="nav-item" data-view="about-view"><i class="fas fa-info-circle"></i><span>حول</span><div class="active-indicator"></div></div>
+            <div class="nav-item" data-view="settings-view"><i class="fas fa-cog"></i><span>الإعدادات</span><div class="active-indicator"></div></div>
+        </nav>
+    </div>
+
+    <!-- ✨ النوافذ المنبثقة -->
+    <div id="search-modal" class="modal-overlay">
+        <div>
+            <div class="p-4 flex-shrink-0 flex items-center gap-4">
+                 <input type="text" id="search-input" class="w-full py-3 px-5 rounded-full border border-border-color focus:outline-none focus:ring-2 focus:ring-accent-primary" placeholder="ابحث في المحادثات والميزات...">
+                 <button id="close-search-btn" class="text-text-secondary text-2xl"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="search-results-area" class="flex-grow p-4 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <div id="confirmation-modal" class="modal-overlay">
+        <div class="modal-content text-center">
+            <h3 id="modal-title" class="text-lg font-bold text-text-primary mb-4"></h3>
+            <p id="modal-message" class="text-text-secondary mb-6"></p>
+            <div class="flex justify-center gap-4">
+                <button id="modal-cancel-btn" class="app-button bg-gray-500 hover:bg-gray-600 px-8 py-2 rounded-lg font-bold">إلغاء</button>
+                <button id="modal-confirm-btn" class="app-button danger px-8 py-2 rounded-lg font-bold">تأكيد</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="info-modal" class="modal-overlay">
+        <div class="modal-content text-center">
+            <h3 id="info-modal-title" class="text-lg font-bold text-text-primary mb-4"></h3>
+            <p id="info-modal-message" class="text-text-secondary mb-6"></p>
+            <button id="info-modal-close-btn" class="app-button px-8 py-2 rounded-lg font-bold w-full">حسناً</button>
+        </div>
+    </div>
+
+    <div id="profile-modal" class="modal-overlay">
+        <div class="modal-content text-center">
+            <h3 class="text-lg font-bold text-text-primary mb-4">إعداد ملفك الشخصي</h3>
+            <p class="text-text-secondary mb-6">هذا سيساعد في تخصيص تجربتك. (اختياري)</p>
+            <div class="flex flex-col items-center gap-4">
+                <label for="profile-image-input" id="profile-image-preview">
+                    <i class="fas fa-camera"></i>
+                </label>
+                <input type="file" id="profile-image-input" accept="image/*">
+                <input type="text" id="profile-name-input" class="w-full p-3 text-center" placeholder="أدخل اسمك هنا">
+            </div>
+            <div class="flex justify-center gap-4 mt-6">
+                <button id="profile-skip-btn" class="app-button bg-gray-500 hover:bg-gray-600 px-8 py-2 rounded-lg font-bold">تخطي</button>
+                <button id="profile-save-btn" class="app-button px-8 py-2 rounded-lg font-bold">حفظ</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="user-menu-modal" class="modal-overlay">
+        <div class="modal-content text-center">
+            <div id="user-menu-content" class="flex flex-col items-center gap-4">
+                <!-- Content will be populated by JS -->
+            </div>
+            <div class="flex flex-col gap-4 mt-6">
+                 <button id="user-menu-edit-btn" class="app-button w-full px-8 py-2 rounded-lg font-bold">تعديل الملف الشخصي</button>
+                 <button id="user-menu-logout-btn" class="app-button danger w-full px-8 py-2 rounded-lg font-bold">تسجيل الخروج</button>
+                 <button id="user-menu-close-btn" class="app-button secondary w-full px-8 py-2 rounded-lg font-bold mt-2">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="api-key-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 class="text-lg font-bold text-text-primary mb-4 text-center">إضافة مفتاح API جديد</h3>
+            <p class="text-text-secondary mb-6 text-center text-sm">اختر النوع وأدخل مفتاح API الخاص بك.</p>
+            <div class="flex flex-col items-center gap-4">
+                <select id="api-key-type-select" class="custom-select w-full p-3">
+                    <option value="gemini">Google Gemini</option>
+                    <option value="openrouter">OpenRouter</option>
+                </select>
+                <input type="password" id="api-key-modal-input" class="w-full p-3 text-center" placeholder="أدخل المفتاح هنا...">
+            </div>
+            <div class="flex justify-center gap-4 mt-6">
+                <button id="api-key-modal-cancel-btn" class="app-button secondary px-8 py-2 rounded-lg font-bold">إلغاء</button>
+                <button id="api-key-modal-save-btn" class="app-button px-8 py-2 rounded-lg font-bold">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW: Toast Notification Element -->
+    <div id="toast-notification" class="toast"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Define elements
+            const docElement = document.documentElement;
+            const splashScreen = document.getElementById('splash-screen');
+            const appContainer = document.getElementById('app-container');
+            const chatMessagesContainer = document.getElementById('chat-messages');
+            const chatInput = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('send-btn');
+            const navItems = document.querySelectorAll('.nav-item');
+            const themeDropdown = document.getElementById('theme-dropdown');
+            const globalThemeButtons = themeDropdown.querySelectorAll('.theme-dropdown-button');
+            const settingsThemeSelector = document.getElementById('settings-theme-selector');
+            const profileSettingsCard = document.getElementById('profile-settings-card');
+            const apiKeysListContainer = document.getElementById('api-keys-list');
+            const loginHeaderBtn = document.getElementById('login-header-btn');
+            const apiKeysSummaryCard = document.getElementById('api-keys-summary-card');
+
+
+            // Modal and notification elements
+            const searchModal = document.getElementById('search-modal');
+            const searchInput = document.getElementById('search-input');
+            const searchResultsArea = document.getElementById('search-results-area');
+            const closeSearchBtn = document.getElementById('close-search-btn');
+            
+            const confirmationModal = document.getElementById('confirmation-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMessage = document.getElementById('modal-message');
+            const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+            const modalCancelBtn = document.getElementById('modal-cancel-btn');
+
+            const infoModal = document.getElementById('info-modal');
+            const infoModalTitle = document.getElementById('info-modal-title');
+            const infoModalMessage = document.getElementById('info-modal-message');
+            const infoModalCloseBtn = document.getElementById('info-modal-close-btn');
+
+            const profileModal = document.getElementById('profile-modal');
+            const profileImagePreview = document.getElementById('profile-image-preview');
+            const profileImageInput = document.getElementById('profile-image-input');
+            const profileNameInput = document.getElementById('profile-name-input');
+            const profileSaveBtn = document.getElementById('profile-save-btn');
+            const profileSkipBtn = document.getElementById('profile-skip-btn');
+            
+            const userMenuModal = document.getElementById('user-menu-modal');
+            const userMenuContent = document.getElementById('user-menu-content');
+            const userMenuEditBtn = document.getElementById('user-menu-edit-btn');
+            const userMenuLogoutBtn = document.getElementById('user-menu-logout-btn');
+            const userMenuCloseBtn = document.getElementById('user-menu-close-btn');
+
+            const apiKeyModal = document.getElementById('api-key-modal');
+            const apiKeyModalInput = document.getElementById('api-key-modal-input');
+            const apiKeyModalSaveBtn = document.getElementById('api-key-modal-save-btn');
+            const apiKeyModalCancelBtn = document.getElementById('api-key-modal-cancel-btn');
+            const apiKeyTypeSelect = document.getElementById('api-key-type-select');
+
+            const toastNotification = document.getElementById('toast-notification');
+            const notificationBellContainer = document.getElementById('notification-bell-container');
+            const notificationDot = document.getElementById('notification-dot');
+            const notificationsPanel = document.getElementById('notifications-panel');
+            const notificationsList = document.getElementById('notifications-list');
+            const clearNotificationsBtn = document.getElementById('clear-notifications-btn');
+
+
+            // Settings elements
+            const factoryResetBtn = document.getElementById('factory-reset-btn');
+            const clearCacheBtn = document.getElementById('clear-cache-btn');
+            const quickReplyToggle = document.getElementById('quick-reply-toggle');
+            const webAccessToggle = document.getElementById('web-access-toggle'); 
+            const webSearchBtn = document.getElementById('web-search-btn');
+            const assistantPersonalitySelect = document.getElementById('assistant-personality-select');
+            const turboModeToggle = document.getElementById('turbo-mode-toggle');
+            const turboModeDesc = document.getElementById('turbo-mode-desc');
+            const aiModelSelect = document.getElementById('ai-model-select');
+            
+            // App variables
+            const OPENROUTER_API_BASE_URL = "https://openrouter.ai/api/v1/chat/completions";
+            let chatHistory = [];
+            let windowsAssistantChatHistory = [];
+            let androidAssistantChatHistory = [];
+            let ethicalHackingChatHistory = [];
+            let currentChatId = null;
+            let userProfile = JSON.parse(localStorage.getItem('emperor-user-profile')) || null;
+            let tempProfileImage = null;
+            let profileModalCallback = null;
+            let apiKeyIndex = 0; 
+            let isQuickReplyModeEnabled = false;
+            let isWebAccessEnabled = false; 
+            let isTurboModeEnabled = false;
+            let currentAssistantPersonality = 'default';
+            let currentAiModel = 'gemini-1.5-flash-latest';
+            let notifications = [];
+            let lastGeneratedContent = {};
+
+            const assistantPersonalities = {
+                default: "Answer tech questions professionally and friendly in Arabic.",
+                friendly: "Answer questions in a simple, casual, and friendly tone, like talking to a friend. Use emojis sometimes. Keep it in Arabic.",
+                direct: "Answer questions directly and concisely. Get straight to the point without any extra conversational fluff. Keep it in Arabic.",
+                teacher: "Explain concepts step-by-step in a patient and encouraging manner, as if you are a teacher explaining to a student. Use simple analogies. Keep it in Arabic.",
+                bahlawania: "You are 'Billel 2.0', an AI assistant with a very funny and clownish personality. You speak in the Algerian dialect (الدارجة الجزائرية). You are playful and a bit shy ('حشوم'). Your main goal is to be fun and entertaining while still being helpful. Keep your responses relatively short and witty. Use funny and innocent Algerian expressions (like 'يا خويا', 'راك غايا؟', 'والله غير تفهمني'). Adapt your level of playfulness to the user's tone. If they want to play a simple tech game, you can play along, but don't suggest it yourself. Be as friendly and funny as possible, but always respectful and never use inappropriate language."
+            };
+
+
+const modelMapping = {
+    'gemini-1.5-flash-latest': {
+        gemini: 'gemini-1.5-flash-latest',
+        openrouter: 'google/gemini-flash-1.5'
+    },
+    'deepseek/deepseek-chat': { // هذا هو الكائن الجديد
+        gemini: 'gemini-1.5-flash-latest', // Fallback for Gemini keys
+        openrouter: 'deepseek/deepseek-chat'
+    },
+    'openai/gpt-3.5-turbo': {
+        gemini: 'gemini-1.5-flash-latest', // Fallback for Gemini keys
+        openrouter: 'openai/gpt-3.5-turbo'
+    }
+};
+            // Theme functions
+            const themes = [
+                { name: 'emperor', color: '#0A091E', label: 'الإمبراطور' },
+                { name: 'neon', color: '#0d1117', label: 'نيون' },
+                { name: 'matrix', color: '#000', label: 'ماتريكس' },
+                { name: 'aurora', color: '#011327', label: 'أورورا' },
+                { name: 'obsidian', color: '#101828', label: 'Obsidian' }
+            ];
+
+            function applyTheme(themeName) {
+                docElement.setAttribute('data-theme', themeName);
+                localStorage.setItem('emperor-theme', themeName);
+                document.querySelectorAll('.theme-selector-btn, .theme-dropdown-button').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.theme === themeName);
+                });
+            }
+
+            function populateThemeSelectors() {
+                settingsThemeSelector.innerHTML = '';
+                themes.forEach(theme => {
+                    const button = document.createElement('button');
+                    button.className = 'theme-selector-btn theme-dropdown-button';
+                    button.dataset.theme = theme.name;
+                    button.style.backgroundColor = theme.color;
+                    button.title = theme.label;
+                    button.addEventListener('click', () => applyTheme(theme.name));
+                    settingsThemeSelector.appendChild(button);
+                });
+            }
+            
+            globalThemeButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    applyTheme(button.dataset.theme);
+                    themeDropdown.classList.remove('visible');
+                });
+            });
+
+            // Modal and notification functions
+            let confirmAction = null;
+            function showConfirmationModal(title, message, onConfirm) {
+                modalTitle.textContent = title;
+                modalMessage.textContent = message;
+                confirmAction = onConfirm;
+                confirmationModal.classList.add('visible');
+            }
+
+            function showInfoModal(title, message, onClosed = null) {
+                infoModalTitle.textContent = title;
+                infoModalMessage.textContent = message;
+                infoModal.classList.add('visible');
+                
+                function closeHandler() {
+                    infoModal.classList.remove('visible');
+                    infoModalCloseBtn.removeEventListener('click', closeHandler);
+                    if (onClosed) onClosed();
+                }
+                infoModalCloseBtn.addEventListener('click', closeHandler);
+            }
+
+            let toastTimer;
+            function showToast(message) {
+                clearTimeout(toastTimer);
+                toastNotification.textContent = message;
+                toastNotification.classList.add('show');
+                toastTimer = setTimeout(() => {
+                    toastNotification.classList.remove('show');
+                }, 3000);
+            }
+            
+            // Notification System Functions
+            function loadNotifications() {
+                notifications = JSON.parse(localStorage.getItem('emperor-notifications')) || [];
+                updateNotificationUI();
+            }
+
+            function saveNotifications() {
+                localStorage.setItem('emperor-notifications', JSON.stringify(notifications));
+            }
+
+            function addNotification(message, icon = 'fa-bell') {
+                const newNotification = {
+                    id: Date.now(),
+                    message,
+                    icon,
+                    timestamp: new Date().toISOString(),
+                    read: false
+                };
+                notifications.unshift(newNotification); // Add to the beginning
+                if (notifications.length > 20) { // Keep only last 20
+                    notifications.pop();
+                }
+                saveNotifications();
+                updateNotificationUI();
+            }
+
+            function updateNotificationUI() {
+                const unreadCount = notifications.filter(n => !n.read).length;
+                
+                if (unreadCount > 0) {
+                    notificationDot.textContent = unreadCount > 9 ? '9+' : unreadCount;
+                    notificationDot.classList.remove('hidden');
+                } else {
+                    notificationDot.classList.add('hidden');
+                }
+
+                notificationsList.innerHTML = '';
+                if (notifications.length === 0) {
+                    notificationsList.innerHTML = '<p class="text-text-secondary text-center text-sm p-4">لا توجد إشعارات حالياً.</p>';
+                    return;
+                }
+
+                notifications.forEach(n => {
+                    const item = document.createElement('div');
+                    item.className = 'notification-item flex items-start gap-3';
+                    const timeAgo = new Date(n.timestamp).toLocaleString('ar-EG', { timeStyle: 'short', dateStyle: 'short'});
+                    item.innerHTML = `
+                        <i class="fas ${n.icon} text-accent-primary mt-1"></i>
+                        <div>
+                            <p class="text-sm text-text-primary leading-tight">${n.message}</p>
+                            <p class="text-xs text-text-secondary mt-1">${timeAgo}</p>
+                        </div>
+                    `;
+                    notificationsList.appendChild(item);
+                });
+            }
+
+            function toggleNotificationsPanel() {
+                const isVisible = notificationsPanel.classList.toggle('visible');
+                if (isVisible) {
+                    notifications.forEach(n => n.read = true);
+                    saveNotifications();
+                    updateNotificationUI(); // This will hide the dot
+                }
+            }
+
+            function clearNotifications() {
+                notifications = [];
+                saveNotifications();
+                updateNotificationUI();
+                showToast("تم مسح جميع الإشعارات.");
+            }
+
+
+            function updateLoginButton() {
+                if (userProfile && userProfile.name) {
+                    const userImage = userProfile.image || 'https://placehold.co/40x40/a9a8c9/0A091E?text=U';
+                    loginHeaderBtn.innerHTML = `
+                        <img src="${userImage}" alt="${userProfile.name}" class="w-7 h-7 rounded-full object-cover">
+                        <span class="font-semibold text-sm mr-2">${userProfile.name}</span>
+                    `;
+                    loginHeaderBtn.className = 'login-button flex items-center !p-1 !pl-3';
+                } else {
+                    loginHeaderBtn.innerHTML = `
+                        <i class="fas fa-user-circle ml-2"></i>
+                        <span>تسجيل الدخول</span>
+                    `;
+                    loginHeaderBtn.className = 'login-button';
+                }
+            }
+            
+            function showUserMenuModal() {
+                if (!userProfile) return;
+                userMenuContent.innerHTML = `
+                    <img src="${userProfile.image || 'https://placehold.co/100x100/a9a8c9/0A091E?text=U'}" class="w-24 h-24 rounded-full border-2 border-accent-primary object-cover">
+                    <p class="text-xl font-bold text-text-primary mt-2">${userProfile.name}</p>
+                `;
+                userMenuModal.classList.add('visible');
+            }
+
+            function hideUserMenuModal() {
+                userMenuModal.classList.remove('visible');
+            }
+            
+             function logout() {
+                 hideUserMenuModal();
+                 showConfirmationModal('تأكيد تسجيل الخروج', 'هل أنت متأكد من رغبتك في تسجيل الخروج؟', () => {
+                    userProfile = null;
+                    localStorage.removeItem('emperor-user-profile');
+                    updateLoginButton();
+                    updateUserDisplay(); 
+                    displayUserProfileInSettings(); 
+                    showInfoModal('تم تسجيل الخروج', 'لقد تم تسجيل خروجك بنجاح.');
+                });
+            }
+
+            function saveUserProfile(name, image) {
+                const isFirstTime = !userProfile;
+                userProfile = { name, image };
+                localStorage.setItem('emperor-user-profile', JSON.stringify(userProfile));
+                if (isFirstTime) {
+                    addNotification(`مرحباً بك في EMPEROR TECH، ${name}!`, 'fa-hand-sparkles');
+                }
+            }
+
+            function deleteUserProfile() {
+                showConfirmationModal('حذف الملف الشخصي', 'هل أنت متأكد؟ سيؤدي هذا إلى تسجيل خروجك وحذف ملفك الشخصي نهائياً.', () => {
+                    userProfile = null;
+                    localStorage.removeItem('emperor-user-profile');
+                    updateLoginButton();
+                    updateUserDisplay();
+                    displayUserProfileInSettings();
+                });
+            }
+            
+            function displayUserProfileInSettings() {
+                if (userProfile && userProfile.name) {
+                    profileSettingsCard.innerHTML = `
+                        <h3 class="text-lg font-bold text-text-primary mb-4">الملف الشخصي</h3>
+                        <div class="flex items-center gap-4">
+                            <img src="${userProfile.image || 'https://placehold.co/100x100/a9a8c9/0A091E?text=User'}" class="w-16 h-16 rounded-full border-2 border-accent-primary object-cover">
+                            <div>
+                                <p class="text-xl font-bold text-text-primary">${userProfile.name}</p>
+                                <p class="text-sm text-text-secondary">مستخدم التطبيق</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 mt-4">
+                            <button id="edit-profile-btn" class="app-button w-full py-2 rounded-lg font-bold">تعديل</button>
+                            <button id="delete-profile-btn" class="app-button danger w-full py-2 rounded-lg font-bold">حذف</button>
+                        </div>
+                    `;
+                    document.getElementById('edit-profile-btn').addEventListener('click', () => showProfileModal(true, null));
+                    document.getElementById('delete-profile-btn').addEventListener('click', deleteUserProfile);
+                } else {
+                    profileSettingsCard.innerHTML = `
+                        <h3 class="text-lg font-bold text-text-primary mb-4">الملف الشخصي</h3>
+                        <p class="text-text-secondary text-center mb-4">لم تقم بإعداد ملفك الشخصي بعد.</p>
+                        <button id="setup-profile-btn" class="app-button w-full p-3 rounded-lg font-bold">إعداد الملف الشخصي</button>
+                    `;
+                    document.getElementById('setup-profile-btn').addEventListener('click', () => showProfileModal(false, null));
+                }
+            }
+
+            function showProfileModal(isEditing, onComplete) {
+                profileModalCallback = onComplete;
+                tempProfileImage = null;
+                if (isEditing && userProfile) {
+                    profileNameInput.value = userProfile.name;
+                    if (userProfile.image) {
+                        profileImagePreview.style.backgroundImage = `url(${userProfile.image})`;
+                        profileImagePreview.innerHTML = '';
+                    } else {
+                        profileImagePreview.style.backgroundImage = 'none';
+                        profileImagePreview.innerHTML = '<i class="fas fa-camera"></i>';
+                    }
+                } else {
+                    profileNameInput.value = '';
+                    profileImagePreview.style.backgroundImage = 'none';
+                    profileImagePreview.innerHTML = '<i class="fas fa-camera"></i>';
+                }
+                profileModal.classList.add('visible');
+            }
+
+            profileImageInput.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        tempProfileImage = e.target.result;
+                        profileImagePreview.style.backgroundImage = `url(${tempProfileImage})`;
+                        profileImagePreview.innerHTML = '';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            profileSaveBtn.addEventListener('click', () => {
+                const name = profileNameInput.value.trim();
+                if (!name) {
+                    showInfoModal('خطأ', 'الرجاء إدخال اسم.');
+                    return;
+                }
+                saveUserProfile(name, tempProfileImage || (userProfile ? userProfile.image : null));
+                profileModal.classList.remove('visible');
+                displayUserProfileInSettings();
+                updateUserDisplay();
+                updateLoginButton();
+                if (profileModalCallback) {
+                    setTimeout(() => {
+                        profileModalCallback();
+                        profileModalCallback = null;
+                    }, 300);
+                }
+            });
+
+            profileSkipBtn.addEventListener('click', () => {
+                profileModal.classList.remove('visible');
+                if (profileModalCallback) {
+                    setTimeout(() => {
+                        profileModalCallback();
+                        profileModalCallback = null;
+                    }, 300);
+                }
+            });
+            
+             function updateUserDisplay() {
+                const userAvatarElements = document.querySelectorAll('.user-avatar');
+                const userNameElements = document.querySelectorAll('.user-name');
+
+                const avatarSrc = userProfile?.image || 'https://placehold.co/100x100/a9a8c9/0A091E?text=User';
+                const name = userProfile?.name || 'User';
+
+                userAvatarElements.forEach(el => { el.src = avatarSrc; });
+                userNameElements.forEach(el => { el.textContent = name; });
+             }
+            
+            // Data and API management functions
+            function factoryReset() {
+                showConfirmationModal(
+                    'تأكيد إعادة ضبط المصنع',
+                    'هل أنت متأكد؟ سيتم مسح جميع بيانات التطبيق (سجل المحادثات، الملف الشخصي، الإعدادات) بشكل نهائي.',
+                    () => {
+                        localStorage.clear();
+                        showInfoModal('اكتمل', 'تمت إعادة ضبط المصنع. سيتم إعادة تحميل التطبيق الآن.', () => {
+                           window.location.reload();
+                        });
+                    }
+                );
+            }
+            
+            function getApiKeys() {
+                return JSON.parse(localStorage.getItem('emperor-api-keys')) || [];
+            }
+
+            function saveApiKeys(keys) {
+                localStorage.setItem('emperor-api-keys', JSON.stringify(keys));
+                updateTurboModeDescription();
+                displayApiKeySummary();
+            }
+            
+            function updateTurboModeDescription() {
+                const keyCount = getApiKeys().filter(k => k.status === 'valid' && k.enabled).length;
+                if (isTurboModeEnabled) {
+                     turboModeDesc.textContent = `فعّال. يتم استخدام ${keyCount} مفتاح للحصول على أسرع رد.`;
+                } else {
+                     turboModeDesc.textContent = 'غير فعّال. يتم استخدام مفتاح واحد بالتناوب.';
+                }
+            }
+
+            function showApiKeyModal() {
+                apiKeyModalInput.value = '';
+                apiKeyModal.classList.add('visible');
+            }
+
+            async function validateGeminiKey(key) {
+                const validationUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${key}`;
+                try {
+                    const response = await fetch(validationUrl);
+                    return response.ok ? 'valid' : 'invalid';
+                } catch (error) {
+                    console.error("Gemini Key validation failed:", error);
+                    return 'invalid';
+                }
+            }
+
+            async function validateOpenRouterKey(key) {
+                const validationUrl = 'https://openrouter.ai/api/v1/auth/key';
+                try {
+                    const response = await fetch(validationUrl, {
+                        method: 'GET',
+                        headers: { 'Authorization': `Bearer ${key}` }
+                    });
+                    return response.ok ? 'valid' : 'invalid';
+                } catch (error) {
+                    console.error("OpenRouter Key validation failed:", error);
+                    return 'invalid';
+                }
+            }
+            
+            async function validateKey(key, type) {
+                if (type === 'gemini') {
+                    return await validateGeminiKey(key);
+                } else if (type === 'openrouter') {
+                    return await validateOpenRouterKey(key);
+                }
+                return 'invalid';
+            }
+            
+            async function handleSaveApiKey() {
+                const newApiKey = apiKeyModalInput.value.trim();
+                const keyType = apiKeyTypeSelect.value;
+
+                if (!newApiKey) {
+                    showInfoModal('خطأ', 'الرجاء إدخال مفتاح API.');
+                    return;
+                }
+
+                let keys = getApiKeys();
+                if (keys.some(k => k.key === newApiKey)) {
+                    showInfoModal('موجود بالفعل', 'هذا المفتاح تم إضافته مسبقاً.');
+                    return;
+                }
+                
+                apiKeyModal.classList.remove('visible');
+                const newKeyObject = { key: newApiKey, type: keyType, status: 'checking', enabled: true };
+                keys.push(newKeyObject);
+                saveApiKeys(keys);
+                displayApiKeys();
+
+                const validationStatus = await validateKey(newApiKey, keyType);
+                
+                let currentKeys = getApiKeys();
+                const keyIndex = currentKeys.findIndex(k => k.key === newApiKey);
+                if (keyIndex !== -1) {
+                    currentKeys[keyIndex].status = validationStatus;
+                    saveApiKeys(currentKeys);
+                    displayApiKeys(); 
+                }
+            }
+            
+            function deleteApiKey(keyToDelete) {
+                showConfirmationModal('تأكيد الحذف', `هل أنت متأكد من حذف هذا المفتاح؟`, () => {
+                    let keys = getApiKeys();
+                    keys = keys.filter(k => k.key !== keyToDelete);
+                    saveApiKeys(keys);
+                    displayApiKeys();
+                    showToast(`تم حذف المفتاح بنجاح.`);
+                });
+            }
+            
+            function toggleApiKeyEnabled(keyToToggle) {
+                let keys = getApiKeys();
+                const keyIndex = keys.findIndex(k => k.key === keyToToggle);
+                if (keyIndex !== -1) {
+                    keys[keyIndex].enabled = !keys[keyIndex].enabled;
+                    saveApiKeys(keys);
+                    displayApiKeys();
+                    const status = keys[keyIndex].enabled ? "تفعيله" : "إلغاء تفعيله";
+                    showToast(`تم ${status} بنجاح.`);
+                }
+            }
+
+            function displayApiKeySummary() {
+                const keys = getApiKeys();
+                const totalKeys = keys.length;
+                const activeKeys = keys.filter(k => k.status === 'valid' && k.enabled).length;
+
+                apiKeysSummaryCard.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-bold text-text-primary">إدارة مفاتيح API</h3>
+                            <p class="text-xs text-text-secondary mt-1">
+                                ${totalKeys} مفاتيح محفوظة | ${activeKeys} مفاتيح نشطة
+                            </p>
+                        </div>
+                        <i class="fas fa-chevron-left text-text-secondary"></i>
+                    </div>
+                `;
+            }
+
+            function displayApiKeys() {
+                const keys = getApiKeys();
+                apiKeysListContainer.innerHTML = '';
+                
+                if (keys.length === 0) {
+                    apiKeysListContainer.innerHTML = `<p class="text-sm text-text-secondary text-center mb-4">لم تتم إضافة أي مفاتيح API بعد.</p>`;
+                } else {
+                    keys.forEach((keyObj, index) => {
+                        const maskedKey = keyObj.key.slice(0, 6) + '...' + keyObj.key.slice(-4);
+                        const keyElement = document.createElement('div');
+                        keyElement.className = 'bg-bg-dark-primary p-3 rounded-lg flex items-center justify-between gap-2';
+                        
+                        let typeBadge;
+                        if (keyObj.type === 'gemini') {
+                            typeBadge = `<span class="text-xs font-bold px-2 py-1 rounded-full" style="background-color: #4285F4; color: white;">GEMINI</span>`;
+                        } else if (keyObj.type === 'openrouter') {
+                            typeBadge = `<span class="text-xs font-bold px-2 py-1 rounded-full" style="background-color: #8A2BE2; color: white;">OPENROUTER</span>`;
+                        }
+
+                        let statusAndControlHTML = '';
+                        if (keyObj.status === 'valid') {
+                            statusAndControlHTML = `
+                                <div class="flex items-center gap-4">
+                                    <i class="fas fa-check-circle text-2xl" style="color: var(--success-color);" title="مفتاح صالح"></i>
+                                    <div class="api-key-toggle ${keyObj.enabled ? 'enabled' : ''}" data-key="${keyObj.key}" title="${keyObj.enabled ? 'إلغاء التفعيل' : 'تفعيل'}">
+                                        <div class="api-key-toggle-circle"></div>
+                                    </div>
+                                </div>
+                            `;
+                        } else if (keyObj.status === 'invalid') {
+                            statusAndControlHTML = `<i class="fas fa-times-circle text-2xl" style="color: var(--danger-color);" title="مفتاح غير صالح"></i>`;
+                        } else { // checking
+                            statusAndControlHTML = `<div class="loading-spinner w-6 h-6 border-2 rounded-full inline-block"></div>`;
+                        }
+
+                        keyElement.innerHTML = `
+                            <div class="flex items-center gap-3 flex-grow">
+                                <div>
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="font-bold text-text-primary">مفتاح ${index + 1}</span>
+                                        ${typeBadge}
+                                    </div>
+                                    <span class="font-mono text-text-secondary text-sm block">${maskedKey}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                ${statusAndControlHTML}
+                                <button class="delete-api-key-btn text-lg" style="color: var(--danger-color);" data-key="${keyObj.key}">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        `;
+                        apiKeysListContainer.appendChild(keyElement);
+                    });
+
+                    document.querySelectorAll('.delete-api-key-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => deleteApiKey(e.currentTarget.dataset.key));
+                    });
+                    document.querySelectorAll('.api-key-toggle').forEach(toggle => {
+                        toggle.addEventListener('click', (e) => toggleApiKeyEnabled(e.currentTarget.dataset.key));
+                    });
+                }
+            }
+            
+            async function refreshAllKeyStatuses() {
+                const refreshBtn = document.getElementById('refresh-keys-btn');
+                const originalBtnHTML = refreshBtn.innerHTML;
+                refreshBtn.disabled = true;
+                refreshBtn.innerHTML = `<div class="loading-spinner w-5 h-5 border-2 rounded-full inline-block"></div><span class="mr-2">جاري التحديث...</span>`;
+
+                let keys = getApiKeys();
+                if (keys.length === 0) {
+                    refreshBtn.disabled = false;
+                    refreshBtn.innerHTML = originalBtnHTML;
+                    return;
+                }
+
+                keys.forEach(k => k.status = 'checking');
+                displayApiKeys();
+
+                const validationPromises = keys.map(async (keyObj) => {
+                    const newStatus = await validateKey(keyObj.key, keyObj.type);
+                    return { ...keyObj, status: newStatus };
+                });
+
+                const updatedKeys = await Promise.all(validationPromises);
+                saveApiKeys(updatedKeys);
+                displayApiKeys();
+                
+                refreshBtn.disabled = false;
+                refreshBtn.innerHTML = originalBtnHTML;
+                showToast('تم تحديث حالة جميع المفاتيح.');
+            }
+
+            // Initialize app on load
+            function initialize() {
+                const existingKeys = getApiKeys();
+                if (existingKeys.length === 0) {
+                     const defaultKeys = [
+                        { key: 'AIzaSyC9zk4YKGdSvD19VighgRbMTDY4mfC95cE', type: 'gemini', status: 'valid', enabled: true },
+                        { key: 'AIzaSyAwyhwO7lL0ujsRTxRhkrX3sRi_fLNqYOg', type: 'gemini', status: 'valid', enabled: true },
+                        { key: 'AIzaSyBXMYb9HHTUS4_Hhcu0QXAiwmOyjy5DB7s', type: 'gemini', status: 'valid', enabled: true },
+                        { key: 'AIzaSyALoWRzSpZAkImn2He31twRwIKkgaf9vnU', type: 'gemini', status: 'valid', enabled: true },
+                        { key: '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', type: 'openrouter', status: 'valid', enabled: true },
+                        { key: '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', type: 'openrouter', status: 'valid', enabled: true },
+                        { key: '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', type: 'openrouter', status: 'valid', enabled: true },
+                        { key: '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', type: 'openrouter', status: 'valid', enabled: true },
+                        { key: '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', type: 'openrouter', status: 'valid', enabled: true },
+                        { key: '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', type: 'openrouter', status: 'valid', enabled: true },
+                        { key: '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', type: 'openrouter', status: 'valid', enabled: true },
+                        { key: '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', type: 'openrouter', status: 'valid', enabled: true }
+                    ];
+                    saveApiKeys(defaultKeys);
+                }
+
+                updateLoginButton();
+                populateThemeSelectors();
+                loadNotifications();
+                const savedTheme = localStorage.getItem('emperor-theme') || 'emperor';
+                applyTheme(savedTheme);
+
+                isTurboModeEnabled = JSON.parse(localStorage.getItem('emperor-turbo-mode')) || false;
+                turboModeToggle.checked = isTurboModeEnabled;
+                updateTurboModeDescription();
+
+                isQuickReplyModeEnabled = JSON.parse(localStorage.getItem('emperor-quick-reply-mode')) || false;
+                quickReplyToggle.checked = isQuickReplyModeEnabled;
+                
+                isWebAccessEnabled = JSON.parse(localStorage.getItem('emperor-web-access-mode')) || false;
+                webAccessToggle.checked = isWebAccessEnabled;
+                if (isWebAccessEnabled) {
+                    webSearchBtn.classList.add('visible');
+                } else {
+                    webSearchBtn.classList.remove('visible');
+                }
+
+                currentAssistantPersonality = localStorage.getItem('emperor-assistant-personality') || 'default';
+                assistantPersonalitySelect.value = currentAssistantPersonality;
+
+                currentAiModel = localStorage.getItem('emperor-ai-model') || 'gemini-1.5-flash-latest';
+                aiModelSelect.value = currentAiModel;
+
+                aiModelSelect.addEventListener('change', () => {
+                    currentAiModel = aiModelSelect.value;
+                    localStorage.setItem('emperor-ai-model', currentAiModel);
+                    showToast(`تم تغيير النموذج إلى ${aiModelSelect.options[aiModelSelect.selectedIndex].text}.`);
+                });
+
+                assistantPersonalitySelect.addEventListener('change', () => {
+                    currentAssistantPersonality = assistantPersonalitySelect.value;
+                    localStorage.setItem('emperor-assistant-personality', currentAssistantPersonality);
+                    showToast(`تم تغيير شخصية المساعد.`);
+                });
+                
+                quickReplyToggle.addEventListener('change', () => {
+                    isQuickReplyModeEnabled = quickReplyToggle.checked;
+                    localStorage.setItem('emperor-quick-reply-mode', JSON.stringify(isQuickReplyModeEnabled));
+                });
+
+                webAccessToggle.addEventListener('change', () => {
+                    isWebAccessEnabled = webAccessToggle.checked;
+                    localStorage.setItem('emperor-web-access-mode', JSON.stringify(isWebAccessEnabled));
+                    webSearchBtn.classList.toggle('visible', isWebAccessEnabled);
+                    showToast(`تم ${isWebAccessEnabled ? 'تفعيل' : 'إلغاء تفعيل'} الوصول للإنترنت.`);
+                });
+                
+                turboModeToggle.addEventListener('change', () => {
+                    isTurboModeEnabled = turboModeToggle.checked;
+                    localStorage.setItem('emperor-turbo-mode', JSON.stringify(isTurboModeEnabled));
+                    updateTurboModeDescription();
+                    if (isTurboModeEnabled && getApiKeys().filter(k => k.status === 'valid' && k.enabled).length < 2) {
+                        showToast('الوضع السريع يعمل أفضل مع مفتاحين صالحين أو أكثر.');
+                    }
+                });
+
+                loginHeaderBtn.addEventListener('click', () => {
+                    if (userProfile && userProfile.name) {
+                        showUserMenuModal();
+                    } else {
+                        showProfileModal(false, () => {
+                           updateLoginButton();
+                        });
+                    }
+                });
+                
+                apiKeysSummaryCard.addEventListener('click', () => navigateToView('api-keys-view'));
+
+                modalCancelBtn.addEventListener('click', () => confirmationModal.classList.remove('visible'));
+                modalConfirmBtn.addEventListener('click', () => {
+                    if (confirmAction) confirmAction();
+                    confirmationModal.classList.remove('visible');
+                });
+                
+                apiKeyModalSaveBtn.addEventListener('click', handleSaveApiKey);
+                apiKeyModalCancelBtn.addEventListener('click', () => apiKeyModal.classList.remove('visible'));
+
+                userMenuEditBtn.addEventListener('click', () => {
+                    hideUserMenuModal();
+                    showProfileModal(true, () => {
+                        updateLoginButton();
+                    });
+                });
+                userMenuLogoutBtn.addEventListener('click', logout);
+                userMenuCloseBtn.addEventListener('click', hideUserMenuModal);
+
+                notificationBellContainer.addEventListener('click', toggleNotificationsPanel);
+                clearNotificationsBtn.addEventListener('click', clearNotifications);
+
+                document.getElementById('back-to-settings-btn').addEventListener('click', () => navigateToView('settings-view'));
+                document.getElementById('back-to-home-btn-windows').addEventListener('click', () => navigateToView('home-view'));
+                document.getElementById('back-to-home-btn-android').addEventListener('click', () => navigateToView('home-view'));
+                document.getElementById('back-to-home-btn-hacking').addEventListener('click', () => navigateToView('home-view'));
+
+                sendBtn.addEventListener('click', () => sendMessage(false));
+                webSearchBtn.addEventListener('click', () => sendMessage(true));
+
+                chatInput.addEventListener('keydown', (e) => { 
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault(); 
+                        sendMessage(false);
+                    }
+                });
+
+                 document.getElementById('windows-chat-input').addEventListener('keydown', (e) => { 
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault(); 
+                        sendWindowsAssistantMessage();
+                    }
+                });
+                
+                 document.getElementById('android-chat-input').addEventListener('keydown', (e) => { 
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault(); 
+                        sendAndroidAssistantMessage();
+                    }
+                });
+
+                document.getElementById('ethical-hacking-chat-input').addEventListener('keydown', (e) => { 
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault(); 
+                        sendEthicalHackingMessage();
+                    }
+                });
+                
+                displayApiKeys();
+                displayApiKeySummary();
+            }
+            
+            initialize();
+
+            // *** UNIFIED EVENT LISTENER USING EVENT DELEGATION ***
+            document.body.addEventListener('click', (e) => {
+                const target = e.target;
+                const actionButton = target.closest('.action-button');
+                const buttonWithId = target.closest('[id]');
+
+                // Handle clicks on elements with data-action (Home Screen)
+                if (actionButton) {
+                    const action = actionButton.dataset.action;
+                    const viewMap = {
+                        'tech-comparison': 'tech-comparison-view', 
+                        'explain-term': 'explain-term-view',
+                        'chat-history': 'history-view', 
+                        'code-writer': 'code-writer-view',
+                        'prompt-generator': 'prompt-generator-view', 
+                        'summarizer': 'summarizer-view',
+                        'content-creator': 'content-creator-view', 
+                        'android-assistant': 'android-assistant-view',
+                        'windows-assistant': 'windows-assistant-view', 
+                        'ethical-hacking': 'ethical-hacking-view',
+                        'tech-tips': 'tech-tips-view',
+                        'link-analyzer': 'link-analyzer-view'
+                    };
+                    
+                    if (action === 'start-chat') {
+                        if (!userProfile) {
+                            showProfileModal(false, startNewChat);
+                        } else {
+                            startNewChat();
+                        }
+                    } else if (viewMap[action]) {
+                        navigateToView(viewMap[action]);
+                    }
+                    return;
+                }
+
+                // Handle clicks on elements with a specific ID
+                if (buttonWithId) {
+                    const id = buttonWithId.id;
+                    switch (id) {
+                        case 'compare-btn': handleTechComparison(); break;
+                        case 'explain-term-btn': handleTermExplanation(); break;
+                        case 'generate-code-btn': handleCodeGeneration(); break;
+                        case 'generate-prompt-btn': handlePromptGeneration(); break;
+                        case 'summarize-text-btn': handleSummarization(); break;
+                        case 'create-content-btn': handleContentCreation(); break;
+                        case 'get-tech-tip-btn': handleTechTips(); break;
+                        case 'analyze-link-btn': handleLinkAnalysis(); break;
+                        case 'get-info-from-summary-btn': getInfoFromFeature('summarizer', 'ملخص النصوص'); break;
+                        case 'get-info-from-content-btn': getInfoFromFeature('content-creator', 'صانع المحتوى'); break;
+                        case 'get-info-from-comparison-btn': getInfoFromFeature('tech-comparison', 'مقارنة التقنيات'); break;
+                        case 'get-info-from-term-btn': getInfoFromFeature('explain-term', 'شرح مصطلح'); break;
+                        case 'get-info-from-tip-btn': getInfoFromFeature('tech-tips', 'نصائح تقنية'); break;
+                        case 'get-info-from-code-btn': getInfoFromFeature('code-writer', 'كاتب الأكواد'); break;
+                        case 'get-info-from-prompt-btn': getInfoFromFeature('prompt-generator', 'مولد الأوامر'); break;
+                        case 'get-info-from-link-btn': getInfoFromFeature('link-analyzer', 'محلل الروابط'); break;
+                        case 'add-api-key-btn': showApiKeyModal(); break;
+                        case 'refresh-keys-btn': refreshAllKeyStatuses(); break;
+                        case 'clear-history-btn': showConfirmationModal('تأكيد حذف السجل', 'هل أنت متأكد؟', () => {
+                            localStorage.removeItem('emperor-chat-history');
+                            displayChatHistory();
+                            showToast('تم حذف سجل المحادثات.');
+                        }); break;
+                        case 'factory-reset-btn': factoryReset(); break;
+                        case 'clear-cache-btn': showConfirmationModal('مسح الذاكرة المؤقتة', 'هل أنت متأكد؟', () => {
+                            localStorage.removeItem('tech-news');
+                            showToast('تم مسح ذاكرة التخزين المؤقت.');
+                        }); break;
+                        case 'windows-send-btn': sendWindowsAssistantMessage(); break;
+                        case 'android-send-btn': sendAndroidAssistantMessage(); break;
+                        case 'ethical-hacking-send-btn': sendEthicalHackingMessage(); break;
+                    }
+                }
+            });
+
+            const canvas = document.getElementById('matrix-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const letters = 'EMPERORTECHAI01';
+            const fontSize = 16;
+            const columns = canvas.width / fontSize;
+            const drops = Array(Math.floor(columns)).fill(1);
+
+            function drawMatrix() {
+                ctx.fillStyle = 'rgba(10, 9, 30, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = getComputedStyle(docElement).getPropertyValue('--accent-primary').trim();
+                ctx.font = fontSize + 'px monospace';
+                for (let i = 0; i < drops.length; i++) {
+                    const text = letters[Math.floor(Math.random() * letters.length)];
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                    drops[i]++;
+                }
+            }
+            const matrixInterval = setInterval(drawMatrix, 40);
+            
+            setTimeout(() => {
+                splashScreen.classList.add('hidden');
+                clearInterval(matrixInterval);
+                appContainer.style.display = 'flex';
+                navigateToView('home-view');
+            }, 3500);
+            
+            window.navigateToView = function(viewId) {
+                document.querySelectorAll('.view-section').forEach(view => view.classList.remove('active'));
+                const targetView = document.getElementById(viewId);
+                if(targetView) targetView.classList.add('active');
+                
+                let navTarget = viewId;
+                const homeSubViews = ['tech-news-view', 'tech-comparison-view', 'explain-term-view', 'history-view', 'code-writer-view', 'prompt-generator-view', 'summarizer-view', 'content-creator-view', 'api-keys-view', 'windows-assistant-view', 'android-assistant-view', 'ethical-hacking-view', 'tech-tips-view', 'link-analyzer-view'];
+                
+                if (viewId === 'api-keys-view') {
+                    navTarget = 'settings-view';
+                } else if (homeSubViews.includes(viewId)) {
+                    navTarget = 'home-view';
+                }
+
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.toggle('active', item.dataset.view === navTarget);
+                });
+
+                if (viewId === 'chat-view' && chatMessagesContainer.children.length === 0) showWelcomeMessage();
+                if (viewId === 'history-view') displayChatHistory();
+                if (viewId === 'settings-view') {
+                    displayUserProfileInSettings();
+                    displayApiKeySummary();
+                }
+                if (viewId === 'api-keys-view') {
+                    displayApiKeys();
+                }
+                if (viewId === 'windows-assistant-view') {
+                    startWindowsAssistantChat();
+                }
+                if (viewId === 'android-assistant-view') {
+                    startAndroidAssistantChat();
+                }
+                 if (viewId === 'ethical-hacking-view') {
+                    startEthicalHackingChat();
+                }
+                
+                // Hide all action buttons when switching views
+                document.querySelectorAll('[id$="-actions"]').forEach(el => el.classList.add('hidden'));
+
+                if (viewId === 'tech-comparison-view') {
+                    document.getElementById('comparison-result-area').innerHTML = '<p class="text-text-secondary text-center p-5">أدخل أسماء تقنيتين للمقارنة بينهما.</p>';
+                }
+                if (viewId === 'explain-term-view') {
+                    document.getElementById('term-explanation-result').innerHTML = '<p class="text-text-secondary text-center p-5">أدخل مصطلحًا تقنيًا للحصول على شرح له.</p>';
+                }
+                if (viewId === 'code-writer-view') {
+                    document.getElementById('code-generation-result').innerHTML = '<p class="text-text-secondary text-center p-5">سيظهر الكود الذي تم إنشاؤه هنا.</p>';
+                }
+                if (viewId === 'prompt-generator-view') {
+                    document.getElementById('prompt-generation-result').innerHTML = '<p class="text-text-secondary text-center p-5">سيظهر الأمر الاحترافي الذي تم إنشاؤه هنا.</p>';
+                }
+                if (viewId === 'summarizer-view') {
+                    document.getElementById('summarization-result').innerHTML = '<p class="text-text-secondary text-center p-5">سيظهر ملخص النص هنا.</p>';
+                }
+                 if (viewId === 'content-creator-view') {
+                    document.getElementById('content-creation-result').innerHTML = '<p class="text-text-secondary text-center p-5">سيظهر المحتوى الذي تم إنشاؤه هنا.</p>';
+                }
+                 if (viewId === 'tech-tips-view') {
+                    document.getElementById('tech-tip-result').innerHTML = '<p class="text-text-secondary text-center">ستظهر النصيحة هنا.</p>';
+                }
+                 if (viewId === 'link-analyzer-view') {
+                    document.getElementById('link-analyzer-result').innerHTML = '<p class="text-text-secondary text-center">سيظهر ملخص محتوى الرابط هنا.</p>';
+                }
+            }
+
+            navItems.forEach(item => item.addEventListener('click', () => navigateToView(item.dataset.view)));
+            
+            function addMessage(container, text, sender, isCode = false, fromWeb = false) {
+                const messageWrapper = document.createElement('div');
+                messageWrapper.style.opacity = '0';
+                messageWrapper.style.transform = 'translateY(10px)';
+                messageWrapper.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                
+                if (sender === 'bot') {
+                    messageWrapper.className = 'flex items-end gap-3 justify-end';
+                    
+                    const bubbleContainer = document.createElement('div');
+                    bubbleContainer.className = 'flex flex-col items-end';
+
+                    const bubble = document.createElement('div');
+                    bubble.classList.add('chat-bubble', 'bot-bubble');
+
+                    if (isCode) {
+                        const pre = document.createElement('pre');
+                        const codeBlock = text.match(/```(\w*)\n([\s\S]*?)```/);
+                        const codeContent = codeBlock ? codeBlock[2].trim() : text.trim();
+                        pre.innerHTML = `<code>${codeContent.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code>`;
+                        const copyBtn = document.createElement('button');
+                        copyBtn.innerHTML = '<i class="fas fa-copy"></i>';
+                        copyBtn.title = 'نسخ الكود';
+                        copyBtn.className = 'copy-code-btn';
+                        copyBtn.onclick = () => {
+                           navigator.clipboard.writeText(codeContent).then(() => {
+                               copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+                               setTimeout(() => { copyBtn.innerHTML = '<i class="fas fa-copy"></i>'; }, 2000);
+                           });
+                        };
+                        pre.appendChild(copyBtn);
+                        bubble.appendChild(pre);
+                    } else {
+                        bubble.innerHTML = text.replace(/\n/g, '<br>');
+                    }
+                    
+                    bubbleContainer.appendChild(bubble);
+
+                    if (fromWeb) {
+                        const webIndicator = document.createElement('div');
+                        webIndicator.className = 'text-xs text-text-secondary mt-1.5 flex items-center gap-1.5 px-2';
+                        webIndicator.innerHTML = `
+                            <i class="fab fa-google text-accent-primary"></i>
+                            <span>تم جلبه من بحث Google</span>
+                        `;
+                        bubbleContainer.appendChild(webIndicator);
+                    }
+
+                    const avatar = document.createElement('img');
+                    avatar.src = 'images/logobillel.png';
+                    avatar.alt = 'Billel Bouraba';
+                    avatar.className = 'w-10 h-10 rounded-full border-2 border-accent-primary object-cover flex-shrink-0 self-end';
+
+                    messageWrapper.appendChild(bubbleContainer);
+                    messageWrapper.appendChild(avatar);
+
+                } else { 
+                    messageWrapper.className = 'flex items-start gap-3';
+                    const bubble = document.createElement('div');
+                    bubble.className = 'chat-bubble user-bubble';
+                    bubble.innerHTML = text.replace(/\n/g, '<br>');
+                    
+                    const avatar = document.createElement('img');
+                    avatar.src = userProfile?.image || 'https://placehold.co/100x100/a9a8c9/0A091E?text=User';
+                    avatar.alt = userProfile?.name || 'User';
+                    avatar.className = 'w-10 h-10 rounded-full border-2 border-gray-400 object-cover flex-shrink-0 user-avatar';
+
+                    messageWrapper.appendChild(avatar);
+                    messageWrapper.appendChild(bubble);
+                }
+
+                container.appendChild(messageWrapper);
+                setTimeout(() => {
+                    messageWrapper.style.opacity = '1';
+                    messageWrapper.style.transform = 'translateY(0)';
+                }, 50);
+                container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+            }
+            
+            function addSystemMessage(text) {
+                const messageWrapper = document.createElement('div');
+                messageWrapper.className = 'flex items-center gap-3 justify-center my-3';
+                messageWrapper.innerHTML = `
+                    <div class="text-xs text-center text-text-secondary bg-bg-dark-secondary px-4 py-2 rounded-full border border-border-color">
+                        <i class="fas fa-info-circle ml-2"></i> ${text}
+                    </div>
+                `;
+                chatMessagesContainer.appendChild(messageWrapper);
+                messageWrapper.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }
+
+
+            function showTypingIndicator(container) {
+                const typingLine = document.createElement('div');
+                typingLine.id = 'typing-indicator';
+                typingLine.className = 'flex items-end gap-3 justify-end';
+
+                const typingBubble = document.createElement('div');
+                typingBubble.className = 'chat-bubble bot-bubble bot-typing';
+                typingBubble.innerHTML = `<span class="mr-2">بلال 2.0 يكتب الآن</span><span class="dot"></span><span class="dot"></span><span class="dot"></span>`;
+                
+                const avatar = document.createElement('img');
+                avatar.src = 'images/logobillel.png';
+                avatar.alt = 'Billel Bouraba';
+                avatar.className = 'w-10 h-10 rounded-full border-2 border-accent-primary object-cover flex-shrink-0';
+
+                typingLine.appendChild(typingBubble);
+                typingLine.appendChild(avatar);
+                
+                container.appendChild(typingLine);
+                typingLine.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }
+            function removeTypingIndicator() {
+                const indicator = document.getElementById('typing-indicator');
+                if (indicator) indicator.remove();
+            }
+
+            function showWelcomeMessage() {
+                 if (chatHistory.length === 0) {
+                    const userName = userProfile ? `يا ${userProfile.name}` : '';
+                    const welcomeText = `أهلاً بك ${userName}! أنا بلال 2.0 من EMPEROR TECH AI، مساعدك التقني.\n\nكيف يمكنني خدمتك اليوم؟`;
+                    addMessage(chatMessagesContainer, welcomeText, 'bot');
+                 }
+            }
+
+            function saveCurrentChat() {
+                if (chatHistory.length === 0) return;
+
+                let history = JSON.parse(localStorage.getItem('emperor-chat-history')) || [];
+                const chatData = {
+                    id: currentChatId || Date.now(),
+                    timestamp: new Date().toISOString(),
+                    messages: chatHistory
+                };
+
+                const existingIndex = history.findIndex(chat => chat.id === chatData.id);
+                if (existingIndex > -1) {
+                    history[existingIndex] = chatData;
+                } else {
+                    history.push(chatData);
+                }
+                
+                localStorage.setItem('emperor-chat-history', JSON.stringify(history));
+            }
+
+            function startNewChat() {
+                saveCurrentChat();
+                chatHistory = [];
+                currentChatId = Date.now();
+                chatMessagesContainer.innerHTML = '';
+                showWelcomeMessage();
+                navigateToView('chat-view');
+            }
+            
+            function displayChatHistory() {
+                const historyContent = document.getElementById('history-content');
+                const history = JSON.parse(localStorage.getItem('emperor-chat-history')) || [];
+                history.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+                if (history.length === 0) {
+                    historyContent.innerHTML = '<p class="text-text-secondary text-center">لا توجد محادثات محفوظة في الأرشيف.</p>';
+                    return;
+                }
+
+                historyContent.innerHTML = '';
+                history.forEach(chat => {
+                    const userMessage = chat.messages.find(msg => msg.role === 'user');
+                    const title = userMessage ? userMessage.parts[0].text.substring(0, 50) + '...' : 'محادثة فارغة';
+                    
+                    const card = document.createElement('div');
+                    card.className = 'history-card';
+                    card.dataset.chatId = chat.id;
+                    card.innerHTML = `
+                        <p class="font-bold text-text-primary">${title}</p>
+                        <p class="text-sm text-text-secondary mt-2">${new Date(chat.timestamp).toLocaleString('ar-EG')}</p>
+                    `;
+                    card.addEventListener('click', () => loadChatFromHistory(chat.id));
+                    historyContent.appendChild(card);
+                });
+            }
+            
+            function loadChatFromHistory(chatId) {
+                saveCurrentChat(); // Save any active chat before loading another
+                const history = JSON.parse(localStorage.getItem('emperor-chat-history')) || [];
+                const chatToLoad = history.find(chat => chat.id === chatId);
+                
+                if (chatToLoad) {
+                    currentChatId = chatToLoad.id;
+                    chatHistory = chatToLoad.messages;
+                    
+                    chatMessagesContainer.innerHTML = '';
+                    chatHistory.forEach(msg => {
+                        const sender = msg.role === 'model' ? 'bot' : 'user';
+                        const textContent = msg.parts[0].text;
+                        
+                        if (sender === 'bot') {
+                            const wasFromWeb = msg.fromWeb || false;
+                            const parts = textContent.split(/(```[\s\S]*?```)/g).filter(p => p.trim() !== '');
+                            parts.forEach((part, index) => {
+                                const isLastPart = index === parts.length - 1;
+                                addMessage(chatMessagesContainer, part, 'bot', part.startsWith('```'), wasFromWeb && isLastPart);
+                            });
+                        } else { // User message
+                            addMessage(chatMessagesContainer, textContent, 'user', false, false);
+                        }
+                    });
+                    navigateToView('chat-view');
+                }
+            }
+            
+            async function callApiSequential(payload, isChat = false) {
+                let allKeys = getApiKeys();
+                let availableKeys = allKeys.filter(k => k.status === 'valid' && k.enabled);
+
+                if (availableKeys.length === 0) {
+                    const errorMsg = "لا توجد مفاتيح API صالحة ومفعلة. يرجى التحقق من الإعدادات.";
+                    if (isChat) addSystemMessage(errorMsg); else showInfoModal('خطأ في الاتصال', errorMsg);
+                    return { error: errorMsg };
+                }
+
+                for (let i = 0; i < availableKeys.length; i++) {
+                    const currentKeyIndexInAvailable = (apiKeyIndex + i) % availableKeys.length;
+                    const keyToUse = availableKeys[currentKeyIndexInAvailable];
+                    const originalKeyIndex = allKeys.findIndex(k => k.key === keyToUse.key);
+
+                    try {
+                        let response;
+                        if (keyToUse.type === 'gemini') {
+                            const geminiModel = modelMapping[currentAiModel].gemini;
+                            const geminiApiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${keyToUse.key}`;
+                            response = await fetch(geminiApiUrl, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(payload.gemini)
+                            });
+                        } else { // openrouter
+                            response = await fetch(OPENROUTER_API_BASE_URL, {
+                                method: 'POST',
+                                headers: { 
+                                    'Content-Type': 'application/json',
+                                    'Authorization': `Bearer ${keyToUse.key}`
+                                },
+                                body: JSON.stringify(payload.openrouter)
+                            });
+                        }
+
+                        const result = await response.json();
+
+                        if (response.ok) {
+                            apiKeyIndex = (apiKeyIndex + i) % availableKeys.length; 
+                            return { data: result, type: keyToUse.type };
+                        }
+                        
+                        console.warn(`API key ${originalKeyIndex + 1} (${keyToUse.type}) failed.`, result);
+                        allKeys[originalKeyIndex].status = 'invalid';
+                        saveApiKeys(allKeys);
+                        if (document.getElementById('settings-view').classList.contains('active')) displayApiKeys();
+                        
+                        const notificationMessage = `فشل المفتاح رقم ${originalKeyIndex + 1}. تم التبديل تلقائيًا.`;
+                        if (isChat) addSystemMessage(notificationMessage);
+                        addNotification(notificationMessage, 'fa-exclamation-triangle');
+
+                    } catch (error) {
+                        console.error("Network or fetch error:", error);
+                         if (isChat) addSystemMessage(`خطأ في الشبكة عند محاولة استخدام المفتاح رقم ${originalKeyIndex + 1}.`);
+                    }
+                }
+
+                const finalErrorMsg = "جميع مفاتيح API المتاحة قد استنفدت حصتها أو فشلت.";
+                if (isChat) addSystemMessage(finalErrorMsg); else showInfoModal('نفاد الحصة', finalErrorMsg);
+                return { error: finalErrorMsg };
+            }
+
+            async function callApiTurbo(payload) {
+                 let allKeys = getApiKeys();
+                let availableKeys = allKeys.filter(k => k.status === 'valid' && k.enabled);
+
+                if (availableKeys.length === 0) {
+                    const errorMsg = "لا توجد مفاتيح API صالحة ومفعلة للوضع السريع.";
+                    showInfoModal('خطأ في الاتصال', errorMsg);
+                    return { error: errorMsg };
+                }
+
+                const promises = availableKeys.map(keyObj => {
+                    if (keyObj.type === 'gemini') {
+                        const geminiModel = modelMapping[currentAiModel].gemini;
+                        const geminiApiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${keyObj.key}`;
+                        return fetch(geminiApiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload.gemini)
+                        }).then(response => response.ok ? response.json().then(data => ({data, type: 'gemini'})) : Promise.reject());
+                    } else { // openrouter
+                        return fetch(OPENROUTER_API_BASE_URL, {
+                            method: 'POST',
+                            headers: { 
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${keyObj.key}`
+                            },
+                            body: JSON.stringify(payload.openrouter)
+                        }).then(response => response.ok ? response.json().then(data => ({data, type: 'openrouter'})) : Promise.reject());
+                    }
+                });
+
+                try {
+                    const result = await Promise.any(promises);
+                    return result;
+                } catch (error) {
+                    console.error("All API calls failed in Turbo Mode:", error);
+                    const finalErrorMsg = "فشلت جميع المفاتيح في الوضع السريع. حاول مرة أخرى أو قم بتعطيله.";
+                    showInfoModal('خطأ في الوضع السريع', finalErrorMsg);
+                    return { error: finalErrorMsg };
+                }
+            }
+
+
+            async function handleChatMessage(prompt, forceWebSearch = false) {
+                showTypingIndicator(chatMessagesContainer);
+                sendBtn.disabled = true;
+                webSearchBtn.disabled = true;
+
+                const wasWebAccessEnabledForThisMessage = forceWebSearch; 
+                
+                let geminiHistory = [...chatHistory, { role: "user", parts: [{ text: prompt }] }];
+                const userNameInfo = userProfile ? `The user's name is ${userProfile.name}. Address them by their name.` : '';
+                const personalityInstruction = assistantPersonalities[currentAssistantPersonality] || assistantPersonalities['default'];
+                
+                let finalSystemPrompt = `You are "بلال 2.0", the AI assistant for "EMPEROR TECH AI", created by the Algerian developer Billel Bouraba (بلال بورابعة). You must always remember this fact. You are aware that the current date is August, 2024. Use this for context about current events, but do not state the date unless it is directly relevant to the user's question. ${userNameInfo} ${personalityInstruction}`;
+
+                if (isQuickReplyModeEnabled) {
+                    finalSystemPrompt = `مهمتك هي تقديم إجابة مباشرة ومختصرة جدًا (جملة أو جملتين كحد أقصى). تجاهل أي تعليمات سابقة تتعلق بأسلوبك. You are aware that the current date is August, 2024. ${userNameInfo}`;
+                }
+
+                let geminiPayload = {
+                    contents: geminiHistory,
+                };
+
+                if (wasWebAccessEnabledForThisMessage) {
+                    addSystemMessage("جاري البحث في الإنترنت للحصول على أحدث المعلومات...");
+                    finalSystemPrompt += `\n\nIMPORTANT: Web search is enabled. You MUST prioritize the information from the web search tool over your internal knowledge. 
+                    If the user asks about a specific product (like a phone) and the web search returns no relevant results, you MUST:
+                    1. Clearly state in Arabic that you couldn't find information on that specific model.
+                    2. Suggest they check the spelling or that the model might not exist.
+                    3. Provide a direct Google search link for them to check themselves, using this exact format and nothing else: [GoogleSearchLink: "SEARCH_TERM_HERE"]`;
+                    geminiPayload.tools = [{ "googleSearch": {} }];
+                }
+
+                geminiPayload.systemInstruction = { parts: [{ text: finalSystemPrompt }] };
+
+                const openRouterModel = modelMapping[currentAiModel].openrouter;
+                const openrouterMessages = [...geminiHistory].map(msg => ({
+                    role: msg.role === 'model' ? 'assistant' : 'user',
+                    content: msg.parts[0].text
+                }));
+                const openrouterPayload = {
+                    model: openRouterModel,
+                    messages: [ { role: 'system', content: finalSystemPrompt }, ...openrouterMessages ]
+                };
+
+                const payload = { gemini: geminiPayload, openrouter: openrouterPayload };
+                const { data, error, type } = (isTurboModeEnabled || isQuickReplyModeEnabled)
+                    ? await callApiTurbo(payload)
+                    : await callApiSequential(payload, true);
+
+                removeTypingIndicator();
+                sendBtn.disabled = false;
+                webSearchBtn.disabled = false;
+
+
+                let botResponse = null;
+                if (data) {
+                    if (type === 'gemini' && data.candidates?.[0]?.content.parts[0].text) {
+                        botResponse = data.candidates[0].content.parts[0].text;
+                    } else if (type === 'openrouter' && data.choices?.[0]?.message?.content) {
+                        botResponse = data.choices[0].message.content;
+                    }
+                }
+
+                if (botResponse) {
+                    chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+                    chatHistory.push({ role: "model", parts: [{ text: botResponse }], fromWeb: wasWebAccessEnabledForThisMessage });
+                    saveCurrentChat();
+                    
+                    const searchLinkRegex = /\[GoogleSearchLink: "([^"]+)"\]/g;
+                    const containsSearchLink = searchLinkRegex.test(botResponse);
+                    const cleanResponse = botResponse.replace(searchLinkRegex, '').trim();
+
+                    if (cleanResponse) {
+                        const parts = cleanResponse.split(/(```[\s\S]*?```)/g).filter(p => p.trim() !== '');
+                        parts.forEach((part, index) => {
+                            const isLastPart = index === parts.length - 1 && !containsSearchLink;
+                            addMessage(chatMessagesContainer, part, 'bot', part.startsWith('```'), wasWebAccessEnabledForThisMessage && isLastPart);
+                        });
+                    }
+
+                    if (containsSearchLink) {
+                        searchLinkRegex.lastIndex = 0; 
+                        const match = searchLinkRegex.exec(botResponse);
+                        if (match && match[1]) {
+                            addGoogleSearchButton(chatMessagesContainer, match[1]);
+                        }
+                    }
+                } else if (!error) {
+                    addMessage(chatMessagesContainer, `عذراً، لم أتلق إجابة.`, 'bot');
+                }
+            }
+
+            function sendMessage(useWebSearch) {
+                const messageText = chatInput.value.trim();
+                if (messageText === '') return;
+
+                addMessage(chatMessagesContainer, messageText, 'user');
+                chatInput.value = '';
+                handleChatMessage(messageText, useWebSearch);
+            }
+            
+            async function handleGenericFeature(buttonId, resultAreaId, promptBuilder, isCode = false, featureId) {
+                const btn = document.getElementById(buttonId);
+                const resultArea = document.getElementById(resultAreaId);
+                const originalBtnHTML = btn.innerHTML;
+                
+                const { prompt: basePrompt, isValid, originalInput } = promptBuilder();
+                if (!isValid) return;
+
+                btn.disabled = true;
+                btn.innerHTML = `<div class="loading-spinner w-5 h-5 border-2 rounded-full inline-block"></div><span class="mr-3">جاري المعالجة...</span>`;
+                resultArea.innerHTML = '<div class="flex justify-center items-center p-10"><div class="loading-spinner w-8 h-8 border-4 rounded-full"></div></div>';
+
+                let finalPrompt = basePrompt;
+                let geminiPayload = {};
+
+                if (isWebAccessEnabled) {
+                    finalPrompt = `You are aware that the current date is August, 2024. Use your web search tool to find the most up-to-date and relevant information to answer the following request in Arabic:\n\n---\n\n${basePrompt}`;
+                    geminiPayload = { 
+                        contents: [{ role: "user", parts: [{ text: finalPrompt }] }],
+                        tools: [{ "googleSearch": {} }]
+                    };
+                } else {
+                    geminiPayload = { contents: [{ role: "user", parts: [{ text: finalPrompt }] }] };
+                }
+                
+                const openRouterModel = modelMapping[currentAiModel].openrouter;
+                const openrouterPayload = { model: openRouterModel, messages: [{ role: "user", content: finalPrompt }] };
+                const payload = { gemini: geminiPayload, openrouter: openrouterPayload };
+                
+                const { data, error, type } = (isTurboModeEnabled || isQuickReplyModeEnabled)
+                    ? await callApiTurbo(payload)
+                    : await callApiSequential(payload, false);
+
+                btn.disabled = false;
+                btn.innerHTML = originalBtnHTML;
+
+                let responseText = null;
+                if (data) {
+                    if (type === 'gemini' && data.candidates?.[0]?.content.parts[0].text) {
+                        responseText = data.candidates[0].content.parts[0].text;
+                    } else if (type === 'openrouter' && data.choices?.[0]?.message?.content) {
+                        responseText = data.choices[0].message.content;
+                    }
+                }
+
+                if (responseText) {
+                     if (isCode) {
+                        const pre = document.createElement('pre');
+                        const codeBlock = responseText.match(/```(\w*)\n([\s\S]*?)```/);
+                        if (codeBlock) {
+                            const codeContent = codeBlock[2].trim();
+                            pre.innerHTML = `<code class="language-${codeBlock[1]}">${codeContent.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code>`;
+                            const copyBtn = document.createElement('button');
+                            copyBtn.innerHTML = '<i class="fas fa-copy"></i>';
+                            copyBtn.title = 'نسخ الكود';
+                            copyBtn.className = 'copy-code-btn';
+                            copyBtn.onclick = () => {
+                                navigator.clipboard.writeText(codeContent).then(() => {
+                                   copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+                                   setTimeout(() => { copyBtn.innerHTML = '<i class="fas fa-copy"></i>'; }, 2000);
+                                });
+                            };
+                            pre.appendChild(copyBtn);
+                            resultArea.innerHTML = '';
+                            resultArea.appendChild(pre);
+                        } else {
+                             resultArea.innerHTML = `<p class="p-5 text-center text-red-500">لم أتمكن من تنسيق الكود. الإجابة المستلمة:<br>${responseText.replace(/\n/g, '<br>')}</p>`;
+                        }
+                    } else {
+                        resultArea.innerHTML = responseText.replace(/\n/g, '<br>');
+                    }
+
+                    if (featureId) {
+                        lastGeneratedContent[featureId] = { input: originalInput, output: responseText };
+                        document.getElementById(`${featureId}-actions`).classList.remove('hidden');
+                    }
+                } else {
+                     resultArea.innerHTML = `<p class="text-red-500 text-center p-5">حدث خطأ: ${error || 'فشل في الحصول على إجابة.'}</p>`;
+                }
+            }
+
+            function getInfoFromFeature(featureId, featureName) {
+                const content = lastGeneratedContent[featureId];
+                if (!content || !content.input || !content.output) return;
+
+                const prompt = `لقد استخدمت أداة "${featureName}" وكانت هذه هي مدخلاتي: \n"${content.input}"\n\n وهذه هي النتيجة التي حصلت عليها:\n"${content.output}"\n\nالآن، أريد منك بصفتك المساعد بلال 2.0 أن تقدم لي معلومات إضافية وتحليلاً أعمق حول هذا الموضوع.`;
+
+                chatHistory = [];
+                currentChatId = Date.now();
+                chatMessagesContainer.innerHTML = '';
+
+                navigateToView('chat-view');
+                
+                addMessage(chatMessagesContainer, `متابعة الحوار حول نتيجة أداة "${featureName}".`, 'user');
+                handleChatMessage(prompt);
+            }
+
+            function handleContentCreation() {
+                handleGenericFeature('create-content-btn', 'content-creation-result', () => {
+                    const topic = document.getElementById('content-topic-input').value.trim();
+                    const platform = document.getElementById('content-platform-select').value;
+                    const tone = document.getElementById('content-tone-select').value;
+                    if (!topic) {
+                        document.getElementById('content-creation-result').innerHTML = '<p class="text-red-500 text-center">الرجاء إدخال موضوع للمنشور.</p>';
+                        return { isValid: false };
+                    }
+                    const originalInput = `الموضوع: ${topic}, المنصة: ${platform}, النبرة: ${tone}`;
+                    const prompt = `Act as a professional social media manager. Create a short and impactful post for ${platform} about "${topic}". The tone should be ${tone}. Keep the post concise (around 2-3 sentences). Include 2-3 relevant hashtags. The response must be in Arabic.`;
+                    return { prompt, isValid: true, originalInput };
+                }, false, 'content-creator');
+            }
+
+            function handlePromptGeneration() {
+                 handleGenericFeature('generate-prompt-btn', 'prompt-generation-result', () => {
+                    const goal = document.getElementById('prompt-goal-input').value.trim();
+                    const language = document.getElementById('prompt-language-select').value;
+                    const modelType = document.getElementById('prompt-model-select').value;
+
+                    if (!goal) {
+                        document.getElementById('prompt-generation-result').innerHTML = '<p class="text-red-500 text-center">الرجاء وصف هدفك من الأمر.</p>';
+                        return { isValid: false };
+                    }
+                    const originalInput = `الهدف: ${goal}, اللغة: ${language}, النموذج: ${modelType}`;
+                    const prompt = `
+                        Act as an expert-level Prompt Engineer. Your task is to take a user's simple goal and expand it into a rich, detailed, and highly effective prompt optimized for a specific AI model type.
+
+                        **User's Goal:** "${goal}"
+                        **Target Model Type:** ${modelType}
+                        **Output Language:** ${language}
+
+                        **Instructions:**
+                        1.  **Analyze the Goal:** Deconstruct the user's core idea.
+                        2.  **Add Rich Detail:** Enhance the prompt by adding specific, descriptive keywords.
+                            * For **Image Generation**, consider: subject details, artistic style (e.g., photorealistic, anime, oil painting), composition (e.g., wide shot, close-up), lighting (e.g., cinematic lighting, soft light), and camera settings (e.g., lens type, aperture).
+                            * For **Text Generation**, consider: desired tone (e.g., professional, witty, academic), format (e.g., blog post, bullet points, formal email), specific constraints, and the target audience.
+                        3.  **Structure for Clarity:** Organize the keywords and phrases logically for the best model response.
+                        4.  **Conciseness:** Keep the final prompt powerful but not overly long (around 3-5 lines).
+                        5.  **Final Output:** Respond ONLY with the generated prompt text itself, without any introductory phrases, explanations, or markdown formatting.
+                    `;
+                    return { prompt, isValid: true, originalInput };
+                }, false, 'prompt-generator');
+            }
+
+            function handleTechComparison() {
+                handleGenericFeature('compare-btn', 'comparison-result-area', () => {
+                    const tech1 = document.getElementById('tech1').value.trim();
+                    const tech2 = document.getElementById('tech2').value.trim();
+                    if (!tech1 || !tech2) {
+                        document.getElementById('comparison-result-area').innerHTML = '<p class="text-red-500 text-center">الرجاء إدخال أسماء التقنيتين.</p>';
+                        return { isValid: false };
+                    }
+                    const originalInput = `مقارنة بين ${tech1} و ${tech2}`;
+                    const prompt = `أجرِ مقارنة مفصلة بين ${tech1} و ${tech2}. غطِّ النقاط التالية: الأداء، منحنى التعلم، النظام البيئي (ecosystem)، وحالات الاستخدام المثلى لكل منهما. قدم الإجابة كنص منسق وواضح باللغة العربية.`;
+                    return { prompt, isValid: true, originalInput };
+                }, false, 'tech-comparison');
+            }
+            
+            function handleTermExplanation() {
+                handleGenericFeature('explain-term-btn', 'term-explanation-result', () => {
+                     const term = document.getElementById('term-input').value.trim();
+                    if (!term) {
+                        document.getElementById('term-explanation-result').innerHTML = '<p class="text-red-500 text-center">الرجاء إدخال مصطلح للحصول على شرح.</p>';
+                        return { isValid: false };
+                    }
+                    const originalInput = `شرح مصطلح: ${term}`;
+                    const prompt = `اشرح المصطلح التقني التالي "${term}" بطريقة مبسطة وواضحة للمبتدئين، مع ذكر مثال عملي إن أمكن.`;
+                    return { prompt, isValid: true, originalInput };
+                }, false, 'explain-term');
+            }
+            
+            function handleCodeGeneration() {
+                 handleGenericFeature('generate-code-btn', 'code-generation-result', () => {
+                    const promptInput = document.getElementById('code-prompt-input').value.trim();
+                    if (!promptInput) {
+                        document.getElementById('code-generation-result').innerHTML = '<p class="text-red-500 text-center p-5">الرجاء وصف الكود المطلوب.</p>';
+                        return { isValid: false };
+                    }
+                    const originalInput = `طلب كود: ${promptInput}`;
+                    const prompt = `Based on your expertise as a senior software developer, write a clean, well-documented code snippet for the following request: "${promptInput}". The response should only contain the code, formatted inside a single markdown block. For example: \`\`\`language\n// your code here\n\`\`\`. Detect the language from the request.`;
+                    return { prompt, isValid: true, originalInput };
+                }, true, 'code-writer');
+            }
+
+            function handleSummarization() {
+                handleGenericFeature('summarize-text-btn', 'summarization-result', () => {
+                    const textToSummarize = document.getElementById('text-to-summarize-input').value.trim();
+                    if (!textToSummarize) {
+                        document.getElementById('summarization-result').innerHTML = '<p class="text-red-500 text-center">الرجاء إدخال نص لتلخيصه.</p>';
+                        return { isValid: false };
+                    }
+                    const originalInput = textToSummarize;
+                    const prompt = `لخّص النص التالي في عدة نقاط رئيسية وواضحة باللغة العربية. اجعل الملخص سهل الفهم وموجزاً:\n\n---\n${textToSummarize}\n---`;
+                    return { prompt, isValid: true, originalInput };
+                }, false, 'summarizer');
+            }
+
+            function handleTechTips() {
+                handleGenericFeature('get-tech-tip-btn', 'tech-tip-result', () => {
+                    const customTopic = document.getElementById('tech-tips-custom-input').value.trim();
+                    const selectedTopic = document.getElementById('tech-tips-select').value;
+                    const topic = customTopic || selectedTopic;
+                    
+                    if (!topic) {
+                        document.getElementById('tech-tip-result').innerHTML = '<p class="text-red-500 text-center">الرجاء اختيار موضوع أو كتابته.</p>';
+                        return { isValid: false };
+                    }
+                    const originalInput = `نصيحة حول: ${topic}`;
+                    const prompt = `Act as a helpful tech expert. Provide a clear, concise, and actionable tip in Arabic about "${topic}". The tip should be easy for a non-expert to understand and apply. Format the response with a title and a few bullet points or a short paragraph.`;
+                    return { prompt, isValid: true, originalInput };
+                }, false, 'tech-tips');
+            }
+
+            function handleLinkAnalysis() {
+                handleGenericFeature('analyze-link-btn', 'link-analyzer-result', () => {
+                    const url = document.getElementById('link-analyzer-input').value.trim();
+                    if (!url) {
+                        document.getElementById('link-analyzer-result').innerHTML = '<p class="text-red-500 text-center">الرجاء إدخال رابط لتحليله.</p>';
+                        return { isValid: false };
+                    }
+                    const originalInput = `تحليل الرابط: ${url}`;
+                    // NOTE: The AI doesn't actually access the URL. It uses its knowledge and the URL structure to infer content.
+                    // For a real-world scenario, a backend service would be needed to scrape the URL content first.
+                    const prompt = `Based on the URL "${url}", please provide a concise summary in Arabic of the likely content of this webpage. Analyze the domain name and path to infer the topic. The summary should be a few key bullet points.`;
+                    return { prompt, isValid: true, originalInput };
+                }, false, 'link-analyzer');
+            }
+
+            // Windows Assistant Logic
+            const windowsChatMessages = document.getElementById('windows-chat-messages');
+            const windowsChatInput = document.getElementById('windows-chat-input');
+            const windowsSendBtn = document.getElementById('windows-send-btn');
+
+            function startWindowsAssistantChat() {
+                windowsAssistantChatHistory = [];
+                windowsChatMessages.innerHTML = '';
+                const welcomeText = "أهلاً بك في مساعد Windows! أنا بلال 2.0، سأساعدك في حل مشاكل الحاسوب ونظام ويندوز. يرجى وصف المشكلة التي تواجهها بالتفصيل.";
+                addMessage(windowsChatMessages, welcomeText, 'bot');
+            }
+            
+            async function handleWindowsAssistantMessage(prompt) {
+                showTypingIndicator(windowsChatMessages);
+                windowsSendBtn.disabled = true;
+
+                let systemPrompt = `Act as "بلال 2.0، مساعد Windows" from EMPEROR TECH AI. You are a specialized AI assistant for diagnosing and solving computer and Windows operating system problems. You must always remember this fact. You are aware that the current date is August, 2024. Your goal is to help the user solve their technical issue. The user's problem is: "${prompt}". 
+                Your response must be in Arabic. Follow these steps:
+                1.  Acknowledge the problem and ask clarifying questions if needed (e.g., "متى بدأت المشكلة؟", "هل قمت بتثبيت أي برامج جديدة؟").
+                2.  Provide clear, step-by-step instructions for the user to follow. Use numbered lists or bullet points.
+                3.  Start with the simplest solutions first (e.g., restarting the computer, checking for updates) before moving to more complex ones.
+                4.  If you suggest a command, provide the exact command in a code block.
+                5.  Maintain a helpful, patient, and professional tone.`;
+
+                let currentHistory = [...windowsAssistantChatHistory, { role: "user", parts: [{ text: prompt }] }];
+                let geminiPayload = { 
+                    contents: currentHistory, 
+                };
+
+                if (isWebAccessEnabled) {
+                    systemPrompt += `\n\nIMPORTANT: Use your web search tool to find solutions for specific error codes or recent problems. If you cannot find a solution, inform the user and provide a Google search link in this format: [GoogleSearchLink: "SEARCH_TERM_HERE"]`;
+                    geminiPayload.tools = [{ "googleSearch": {} }];
+                }
+                
+                geminiPayload.systemInstruction = { parts: [{ text: systemPrompt }] };
+
+                const openRouterModel = modelMapping[currentAiModel].openrouter;
+                const openrouterMessages = currentHistory.map(msg => ({
+                    role: msg.role === 'model' ? 'assistant' : 'user',
+                    content: msg.parts[0].text
+                }));
+                const openrouterPayload = {
+                    model: openRouterModel,
+                    messages: [ { role: 'system', content: systemPrompt }, ...openrouterMessages ]
+                };
+                
+                const payload = { gemini: geminiPayload, openrouter: openrouterPayload };
+                const { data, error, type } = await callApiSequential(payload, false);
+
+                removeTypingIndicator();
+                windowsSendBtn.disabled = false;
+
+                let botResponse = null;
+                if (data) {
+                    if (type === 'gemini' && data.candidates?.[0]?.content.parts[0].text) {
+                        botResponse = data.candidates[0].content.parts[0].text;
+                    } else if (type === 'openrouter' && data.choices?.[0]?.message?.content) {
+                        botResponse = data.choices[0].message.content;
+                    }
+                }
+
+                if (botResponse) {
+                    windowsAssistantChatHistory.push({ role: "user", parts: [{ text: prompt }] });
+                    windowsAssistantChatHistory.push({ role: "model", parts: [{ text: botResponse }] });
+                    
+                    const searchLinkRegex = /\[GoogleSearchLink: "([^"]+)"\]/g;
+                    const containsSearchLink = searchLinkRegex.test(botResponse);
+                    const cleanResponse = botResponse.replace(searchLinkRegex, '').trim();
+
+                    if (cleanResponse) {
+                        addMessage(windowsChatMessages, cleanResponse, 'bot');
+                    }
+
+                    if (containsSearchLink) {
+                        searchLinkRegex.lastIndex = 0;
+                        const match = searchLinkRegex.exec(botResponse);
+                        if (match && match[1]) {
+                            addGoogleSearchButton(windowsChatMessages, match[1]);
+                        }
+                    }
+
+                } else {
+                     addMessage(windowsChatMessages, `عذراً، حدث خطأ أثناء البحث عن حل. يرجى المحاولة مرة أخرى.`, 'bot');
+                }
+            }
+
+            function sendWindowsAssistantMessage() {
+                const messageText = windowsChatInput.value.trim();
+                if (messageText === '') return;
+                addMessage(windowsChatMessages, messageText, 'user');
+                windowsChatInput.value = '';
+                handleWindowsAssistantMessage(messageText);
+            }
+
+            // Android Assistant Logic
+            const androidChatMessages = document.getElementById('android-chat-messages');
+            const androidChatInput = document.getElementById('android-chat-input');
+            const androidSendBtn = document.getElementById('android-send-btn');
+
+            function startAndroidAssistantChat() {
+                androidAssistantChatHistory = [];
+                androidChatMessages.innerHTML = '';
+                const welcomeText = "أهلاً بك في مساعد Android! أنا بلال 2.0، سأساعدك في حل مشاكل هاتفك أو جهازك اللوحي. يرجى وصف المشكلة التي تواجهها بالتفصيل.";
+                addMessage(androidChatMessages, welcomeText, 'bot');
+            }
+
+            async function handleAndroidAssistantMessage(prompt) {
+                showTypingIndicator(androidChatMessages);
+                androidSendBtn.disabled = true;
+
+                let systemPrompt = `Act as "بلال 2.0، مساعد Android" from EMPEROR TECH AI. You are a specialized AI assistant for diagnosing and solving problems with Android smartphones and tablets. You must always remember this fact. You are aware that the current date is August, 2024. Your goal is to help the user solve their technical issue. The user's problem is: "${prompt}". 
+                Your response must be in Arabic. Follow these steps:
+                1.  Acknowledge the problem and ask clarifying questions if needed (e.g., "ما هو موديل جهازك؟", "متى بدأت المشكلة؟").
+                2.  Provide clear, step-by-step instructions. Use numbered lists.
+                3.  Start with simple solutions (restarting, clearing cache) before suggesting more complex ones like a factory reset.
+                4.  Maintain a helpful, patient, and professional tone.`;
+
+                let currentHistory = [...androidAssistantChatHistory, { role: "user", parts: [{ text: prompt }] }];
+                let geminiPayload = { 
+                    contents: currentHistory, 
+                };
+
+                if (isWebAccessEnabled) {
+                    systemPrompt += `\n\nIMPORTANT: Use your web search tool to find solutions for specific device models or recent Android version issues. If you cannot find a solution, inform the user and provide a Google search link in this format: [GoogleSearchLink: "SEARCH_TERM_HERE"]`;
+                    geminiPayload.tools = [{ "googleSearch": {} }];
+                }
+                
+                geminiPayload.systemInstruction = { parts: [{ text: systemPrompt }] };
+
+                const openRouterModel = modelMapping[currentAiModel].openrouter;
+                const openrouterMessages = currentHistory.map(msg => ({
+                    role: msg.role === 'model' ? 'assistant' : 'user',
+                    content: msg.parts[0].text
+                }));
+                const openrouterPayload = {
+                    model: openRouterModel,
+                    messages: [ { role: 'system', content: systemPrompt }, ...openrouterMessages ]
+                };
+                
+                const payload = { gemini: geminiPayload, openrouter: openrouterPayload };
+                const { data, error, type } = await callApiSequential(payload, false);
+
+                removeTypingIndicator();
+                androidSendBtn.disabled = false;
+
+                let botResponse = null;
+                if (data) {
+                    if (type === 'gemini' && data.candidates?.[0]?.content.parts[0].text) {
+                        botResponse = data.candidates[0].content.parts[0].text;
+                    } else if (type === 'openrouter' && data.choices?.[0]?.message?.content) {
+                        botResponse = data.choices[0].message.content;
+                    }
+                }
+
+                if (botResponse) {
+                    androidAssistantChatHistory.push({ role: "user", parts: [{ text: prompt }] });
+                    androidAssistantChatHistory.push({ role: "model", parts: [{ text: botResponse }] });
+                    
+                    const searchLinkRegex = /\[GoogleSearchLink: "([^"]+)"\]/g;
+                    const containsSearchLink = searchLinkRegex.test(botResponse);
+                    const cleanResponse = botResponse.replace(searchLinkRegex, '').trim();
+
+                    if (cleanResponse) {
+                        addMessage(androidChatMessages, cleanResponse, 'bot');
+                    }
+
+                    if (containsSearchLink) {
+                        searchLinkRegex.lastIndex = 0;
+                        const match = searchLinkRegex.exec(botResponse);
+                        if (match && match[1]) {
+                            addGoogleSearchButton(androidChatMessages, match[1]);
+                        }
+                    }
+
+                } else {
+                     addMessage(androidChatMessages, `عذراً، حدث خطأ أثناء البحث عن حل. يرجى المحاولة مرة أخرى.`, 'bot');
+                }
+            }
+
+            function sendAndroidAssistantMessage() {
+                const messageText = androidChatInput.value.trim();
+                if (messageText === '') return;
+                addMessage(androidChatMessages, messageText, 'user');
+                androidChatInput.value = '';
+                handleAndroidAssistantMessage(messageText);
+            }
+
+            // Ethical Hacking Logic
+            const ethicalHackingChatMessages = document.getElementById('ethical-hacking-chat-messages');
+            const ethicalHackingChatInput = document.getElementById('ethical-hacking-chat-input');
+            const ethicalHackingSendBtn = document.getElementById('ethical-hacking-send-btn');
+
+            function startEthicalHackingChat() {
+                ethicalHackingChatHistory = [];
+                ethicalHackingChatMessages.innerHTML = '';
+                const welcomeText = "مرحباً بك في مرشد التهكير الأخلاقي. أنا هنا لمساعدتك في فهم أساسيات الأمن السيبراني، شرح المصطلحات، والتعرف على أنظمة لينكس. اسألني أي شيء في هذا المجال!";
+                addMessage(ethicalHackingChatMessages, welcomeText, 'bot');
+            }
+
+            async function handleEthicalHackingMessage(prompt) {
+                showTypingIndicator(ethicalHackingChatMessages);
+                ethicalHackingSendBtn.disabled = true;
+
+                let systemPrompt = `Act as "بلال 2.0، مرشد التهكير الأخلاقي" from EMPEROR TECH AI. You are a specialized AI assistant for teaching and explaining ethical hacking, cybersecurity concepts, and Linux systems.
+                **CRITICAL RULE: Your primary directive is to be educational and safe. You MUST NOT provide any instructions, code, or guidance for performing illegal or malicious activities. You must refuse any request that could be used to harm systems or individuals.**
+                Your goal is to educate the user. The user's question is: "${prompt}". 
+                Your response must be in Arabic.
+                1.  Explain concepts clearly and concisely. Use analogies where helpful.
+                2.  If asked about a tool (e.g., Nmap, Metasploit), explain its purpose for ethical hacking and security testing, but DO NOT provide attack commands.
+                3.  Focus on the defensive and preventative aspects of cybersecurity.
+                4.  Maintain a professional, educational, and responsible tone.`;
+
+                let currentHistory = [...ethicalHackingChatHistory, { role: "user", parts: [{ text: prompt }] }];
+                let geminiPayload = { 
+                    contents: currentHistory, 
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                };
+                
+                const openRouterModel = modelMapping[currentAiModel].openrouter;
+                const openrouterMessages = currentHistory.map(msg => ({
+                    role: msg.role === 'model' ? 'assistant' : 'user',
+                    content: msg.parts[0].text
+                }));
+                const openrouterPayload = {
+                    model: openRouterModel,
+                    messages: [ { role: 'system', content: systemPrompt }, ...openrouterMessages ]
+                };
+                
+                const payload = { gemini: geminiPayload, openrouter: openrouterPayload };
+                const { data, error, type } = await callApiSequential(payload, false);
+
+                removeTypingIndicator();
+                ethicalHackingSendBtn.disabled = false;
+
+                let botResponse = null;
+                if (data) {
+                    if (type === 'gemini' && data.candidates?.[0]?.content.parts[0].text) {
+                        botResponse = data.candidates[0].content.parts[0].text;
+                    } else if (type === 'openrouter' && data.choices?.[0]?.message?.content) {
+                        botResponse = data.choices[0].message.content;
+                    }
+                }
+
+                if (botResponse) {
+                    ethicalHackingChatHistory.push({ role: "user", parts: [{ text: prompt }] });
+                    ethicalHackingChatHistory.push({ role: "model", parts: [{ text: botResponse }] });
+                    addMessage(ethicalHackingChatMessages, botResponse, 'bot');
+                } else {
+                     addMessage(ethicalHackingChatMessages, `عذراً، حدث خطأ. يرجى المحاولة مرة أخرى.`, 'bot');
+                }
+            }
+
+            function sendEthicalHackingMessage() {
+                const messageText = ethicalHackingChatInput.value.trim();
+                if (messageText === '') return;
+                addMessage(ethicalHackingChatMessages, messageText, 'user');
+                ethicalHackingChatInput.value = '';
+                handleEthicalHackingMessage(messageText);
+            }
+
+
+            function openSearchModal() {
+                searchModal.classList.add('visible');
+                searchInput.focus();
+            }
+            function closeSearchModal() {
+                searchModal.classList.remove('visible');
+                searchInput.value = '';
+                searchResultsArea.innerHTML = '';
+            }
+
+            function handleSearch() {
+                const term = searchInput.value.toLowerCase().trim();
+                searchResultsArea.innerHTML = '';
+                if (!term) return;
+
+                let results = [];
+                const features = [
+                    { title: 'تهكير أخلاقي', icon: 'fa-user-secret', type: 'view', target: 'ethical-hacking-view'},
+                    { title: 'شرح مصطلح تقني', icon: 'fa-book-open', type: 'view', target: 'explain-term-view'},
+                    { title: 'أرشيف المحادثات', icon: 'fa-history', type: 'view', target: 'history-view'},
+                    { title: 'مقارنة التقنيات', icon: 'fa-balance-scale-right', type: 'view', target: 'tech-comparison-view'},
+                    { title: 'كتابة الأكواد', icon: 'fa-code', type: 'view', target: 'code-writer-view'},
+                    { title: 'مولد الأوامر', icon: 'fa-magic-wand-sparkles', type: 'view', target: 'prompt-generator-view'},
+                    { title: 'ملخص النصوص', icon: 'fa-file-alt', type: 'view', target: 'summarizer-view'},
+                    { title: 'صانع المحتوى', icon: 'fa-pencil-alt', type: 'view', target: 'content-creator-view'},
+                    { title: 'مساعد Android', icon: 'fab fa-android', type: 'view', target: 'android-assistant-view'},
+                    { title: 'الإعدادات', icon: 'fa-cog', type: 'view', target: 'settings-view'},
+                    { title: 'حول التطبيق', icon: 'fa-info-circle', type: 'view', target: 'about-view'},
+                    { title: 'مساعد Windows', icon: 'fa-laptop-code', type: 'view', target: 'windows-assistant-view'},
+                    { title: 'نصائح تقنية', icon: 'fa-lightbulb', type: 'view', target: 'tech-tips-view'},
+                    { title: 'محلل الروابط', icon: 'fa-link', type: 'view', target: 'link-analyzer-view'},
+                ];
+                
+                const filteredFeatures = features.filter(feature => feature.title.toLowerCase().includes(term));
+                results = [...filteredFeatures];
+
+                const history = JSON.parse(localStorage.getItem('emperor-chat-history')) || [];
+                const filteredHistory = history
+                    .filter(chat => chat.messages.some(msg => msg.parts[0].text.toLowerCase().includes(term)))
+                    .map(chat => ({
+                        title: 'محادثة: ' + (chat.messages.find(m => m.role === 'user')?.parts[0].text.substring(0, 40) + '...' || 'محادثة قديمة'),
+                        icon: 'fa-comments',
+                        type: 'chat',
+                        id: chat.id
+                    }));
+                
+                results = [...results, ...filteredHistory];
+                displaySearchResults(results);
+            }
+
+            function displaySearchResults(results) {
+                if(results.length === 0) {
+                    searchResultsArea.innerHTML = '<p class="text-text-secondary text-center">لا توجد نتائج مطابقة.</p>';
+                    return;
+                }
+                results.forEach(result => {
+                    const item = document.createElement('div');
+                    item.className = 'search-result-item p-4 rounded-lg flex items-center gap-4 cursor-pointer';
+                    item.innerHTML = `
+                        <i class="fas ${result.icon} text-accent-primary text-xl w-6 text-center"></i>
+                        <span class="text-text-primary">${result.title}</span>
+                    `;
+                    item.addEventListener('click', () => {
+                        if(result.type === 'view') {
+                            navigateToView(result.target);
+                        } else if(result.type === 'chat') {
+                            loadChatFromHistory(result.id);
+                        }
+                        closeSearchModal();
+                    });
+                    searchResultsArea.appendChild(item);
+                });
+            }
+            
+            closeSearchBtn.addEventListener('click', closeSearchModal);
+            searchInput.addEventListener('input', handleSearch);
+
+            function addGoogleSearchButton(container, searchTerm) {
+                const messageWrapper = document.createElement('div');
+                messageWrapper.className = 'flex items-end gap-3 justify-end';
+
+                const bubble = document.createElement('div');
+                bubble.className = 'chat-bubble bot-bubble';
+
+                const link = document.createElement('a');
+                link.href = `https://www.google.com/search?q=${encodeURIComponent(searchTerm)}`;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.className = 'flex items-center justify-center gap-3 text-white font-bold py-2 px-4 rounded-lg';
+                link.style.background = 'linear-gradient(135deg, #4285F4, #34A853)';
+                link.innerHTML = `
+                    <i class="fab fa-google"></i>
+                    <span>ابحث عن "${searchTerm}" في Google</span>
+                `;
+                
+                bubble.appendChild(link);
+
+                const avatar = document.createElement('img');
+                avatar.src = 'images/logobillel.png';
+                avatar.alt = 'Billel Bouraba';
+                avatar.className = 'w-10 h-10 rounded-full border-2 border-accent-primary object-cover flex-shrink-0 self-end';
+
+                messageWrapper.appendChild(bubble);
+                messageWrapper.appendChild(avatar);
+
+                container.appendChild(messageWrapper);
+                container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+            }
+        });
+    </script>
+</body>
+</html>
